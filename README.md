@@ -4,7 +4,7 @@ Macy is a desktop pet for macOS. Click your pet to check free space and see whic
 
 ![Choose a kitten, corgi, rabbit or penguin](docs/macy-pets.png)
 
-**[Download Macy for Apple silicon](https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg)** · [All releases and checksums](https://github.com/bip-krishna/Macy/releases) · [Build from source](#build-and-check)
+[Try the pets and sample scan](https://krizn.me/Macy/) · **[Download Macy for Apple silicon](https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg)** · [All releases and checksums](https://github.com/bip-krishna/Macy/releases) · [Build from source](#build-and-check)
 
 ## Install
 
@@ -66,3 +66,11 @@ Open `dist/Macy.app` in Finder to use the desktop pet. The last command above pr
 Run `scripts/dmg.sh` to build a disk image for the current Mac’s architecture. It creates a fresh app, checks the signature inside the mounted image and writes the DMG and SHA-256 file to `dist/`. Quit the current copy before replacing it.
 
 To uninstall, quit Macy and remove the app bundle. There is no login item or daemon to remove.
+
+## Website
+
+[The Macy website](https://krizn.me/Macy/) is published by GitHub Pages from `main` in `docs/`. Its storage demo uses fictional data. Serve that folder locally with `python3 -m http.server 8765 --bind 127.0.0.1 --directory docs`. No web build or package installation is required.
+
+Run `scripts/gallery.sh` on macOS after changing the pets to regenerate the lineup and four animation sheets from the app’s Swift artwork. When publishing a new DMG, update the download links, version and checksum link in `docs/index.html` and this README after the release assets are available.
+
+Fonts and icons are served locally. The licenses for [DM Sans](docs/assets/LICENSE-dm-sans.txt), [Fredoka](docs/assets/LICENSE-fredoka.txt), [Caveat](docs/assets/LICENSE-caveat.txt) and [Tabler Icons](docs/assets/LICENSE-icons.txt) are included with the site.
