@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Macy — A little desktop pet for your Mac’s storage</title>
+  <meta name="description" content="Meet Macy, a free desktop pet for macOS. Choose a kitten, corgi, rabbit or penguin to watch free space and help you review developer caches.">
+  <meta property="og:title" content="Macy — A desktop pet for your Mac">
+  <meta property="og:description" content="Pick a pet and try a storage scan with sample files. Free for Apple silicon Macs.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/bip-krishna/Macy/main/docs/macy-pets.png">
+  <meta name="theme-color" content="#f9f8f4">
+  <link rel="icon" href="assets/macy.png">
+  <link rel="preload" as="font" href="assets/fredoka-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <noscript><style>.window,.tools,.hint,.try,#choices,.panel,.demo .copy p:last-of-type{display:none}.demo .spread{display:block;max-width:620px}.intro{top:36%}</style></noscript>
+  <script type="module" src="app.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#download">Skip to download</a>
+  <header>
+    <nav aria-label="Main">
+      <a href="#top" class="brand"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#paw"/></svg>Macy</a>
+      <a href="#demo"><span class="wide">How it works</span><span class="compact">Demo</span></a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a class="repo" href="https://github.com/bip-krishna/Macy">GitHub<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a>
+    </nav>
+    <div class="tools">
+      <button id="restore" hidden title="Reset pet windows" aria-label="Reset pet windows"><svg class="icon"><use href="assets/icons.svg#restore"/></svg></button>
+      <button id="sound" title="Sound effects" aria-label="Sound effects" aria-pressed="false"><svg class="icon"><use href="assets/icons.svg#volume-3"/></svg></button>
+      <button id="theme" title="Night mode" aria-label="Night mode" aria-pressed="false"><svg class="icon"><use href="assets/icons.svg#moon"/></svg></button>
+      <time></time>
+    </div>
+  </header>
+  <main>
+    <section class="desktop" aria-label="Meet Macy">
+      <div class="stage">
+        <div class="intro">
+          <h1>macy<svg class="sprout" aria-hidden="true" viewBox="0 0 19 12" shape-rendering="crispEdges">
+            <path fill="#25202a" d="M1 2h5v1h2v2h2V3h1V2h1V1h6v5h-1v1h-2v1h-4v4H8V9H5V8H3V7H2V6H1Z"/>
+            <path fill="#58c58b" d="M2 3h4v1h1v1h1v3H5V7H4V6H3V5H2Zm8 4h1V4h1V3h1V2h4v3h-1v1h-2v1h-4Z"/>
+            <path fill="#aff589" d="M2 3h4v1H3v1H2Zm10 0h1V2h4v1h-3v1h-2Z"/>
+            <path fill="#238166" d="M9 7h1v5H9ZM6 6h1v1h1v1H6Zm5 0h1V5h2v1h-1v1h-2Z"/>
+          </svg></h1>
+          <p>A desktop pet that keeps an eye<br>on your Mac’s storage.</p>
+          <a class="download" id="download" href="https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#brand-apple"/></svg>Download for Mac
+          </a>
+          <small>Free <i>·</i> Apple silicon <i>·</i> macOS 14+</small>
+          <a class="help" href="#install">Not notarized · Installation help</a>
+        </div>
+        <div class="hint" aria-hidden="true">drag us!
+          <svg viewBox="0 0 85 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M78 43C54 45 44 23 57 18C68 13 57 54 7 13M23 14L6 11L12 28"/>
+          </svg>
+        </div>
+        <div class="sparkles" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <button type="button" class="window kitten" data-pet="kitten" aria-label="Choose kitten for the demo" aria-pressed="true">
+          <span class="titlebar"><span class="lights"></span>kitten.pet</span>
+          <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
+          <span class="bubble" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="window rabbit" data-pet="rabbit" aria-label="Choose rabbit for the demo" aria-pressed="false">
+          <span class="titlebar"><span class="lights"></span>rabbit.pet</span>
+          <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
+          <span class="bubble" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="window penguin" data-pet="penguin" aria-label="Choose penguin for the demo" aria-pressed="false">
+          <span class="titlebar"><span class="lights"></span>penguin.pet</span>
+          <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
+          <span class="bubble" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="window corgi" data-pet="corgi" aria-label="Choose corgi for the demo" aria-pressed="false">
+          <span class="titlebar"><span class="lights"></span>corgi.pet</span>
+          <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
+          <span class="bubble" aria-hidden="true"></span>
+        </button>
+        <span class="sr" id="message" aria-live="polite"></span>
+        <noscript><img width="450" class="poster" alt="Kitten, corgi, rabbit and penguin" src="macy-pets.png"></noscript>
+      </div>
+      <canvas id="hills" aria-hidden="true"></canvas>
+      <a class="try" href="#demo">Try a scan<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-down"/></svg></a>
+    </section>
+    <section id="demo" class="demo">
+      <div class="spread">
+        <div class="copy">
+          <h2>What’s eating<br> my storage?</h2>
+          <p>Click your pet for a look at free space and the caches on your Mac. Macy checks locally, flags older downloads and asks before moving anything to Trash.</p>
+          <p>Pick a pet and try a scan with <strong>sample data</strong>. This page can’t see your files.</p>
+          <div id="choices" role="group" aria-label="Demo pet">
+            <button class="kitten" data-choice="kitten" aria-pressed="true" aria-label="Kitten"><span class="sprite"></span></button>
+            <button class="corgi" data-choice="corgi" aria-pressed="false" aria-label="Corgi"><span class="sprite"></span></button>
+            <button class="rabbit" data-choice="rabbit" aria-pressed="false" aria-label="Rabbit"><span class="sprite"></span></button>
+            <button class="penguin" data-choice="penguin" aria-pressed="false" aria-label="Penguin"><span class="sprite"></span></button>
+          </div>
+        </div>
+        <div class="panel" aria-label="Sample Macy dashboard">
+          <div class="titlebar"><span class="lights"></span>Macy <span>· Demo</span></div>
+          <div class="visual">
+            <div>Mac storage<strong>18 GB <span>free</span></strong><div class="meter"></div><span>93% of 256 GB used</span></div>
+            <span class="sprite kitten" id="actor"></span>
+          </div>
+          <div id="samples">
+            <div class="greeting">
+              <strong>Running low on space</strong>
+              <p>Let’s see which caches are worth a look.</p>
+            </div>
+          </div>
+          <button class="scan" id="scan"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg><span>Run sample scan</span></button>
+          <div role="status" id="status" class="sr"></div>
+        </div>
+      </div>
+    </section>
+    <section id="install">
+      <div class="spread">
+        <div class="disk">
+          <div class="titlebar"><span class="lights"></span>Macy 1.0.0</div>
+          <div class="install-art" aria-hidden="true">
+            <div><img width="100" height="100" loading="lazy" src="assets/macy.png" alt="">Macy</div>
+            <svg class="icon"><use href="assets/icons.svg#arrow-right"/></svg>
+            <div><span class="folder"><svg class="icon"><use href="assets/icons.svg#brand-apple"/></svg></span>Applications</div>
+          </div>
+          <a class="download" href="https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download DMG</a>
+          <div class="checks"><a href="https://github.com/bip-krishna/Macy/releases/tag/v1.0.0">Release notes</a> · <a href="https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg.sha256">SHA-256</a></div>
+        </div>
+        <div class="copy">
+          <h2>Bring Macy home.</h2>
+          <p>For Apple silicon Macs running macOS 14 or later.</p>
+          <ol>
+            <li>Open the downloaded DMG.</li>
+            <li>Drag Macy into Applications and eject the disk image.</li>
+            <li>Open Macy and click <strong>Pets</strong> to choose your companion.</li>
+          </ol>
+          <p class="warning"><strong>Before you open it</strong><br>This build is ad hoc signed and hasn’t been notarized by Apple. macOS may block it. Read <a href="https://support.apple.com/en-us/102445">Apple’s safety guide</a> or <a href="https://github.com/bip-krishna/Macy#build-and-check">build from source</a>.</p>
+        </div>
+      </div>
+    </section>
+    <section id="faq">
+      <div class="questions">
+        <h2>Curious?</h2>
+        <details>
+          <summary>Will Macy delete anything on its own?</summary>
+          <p>No. Scans only measure files. Macy can move older, unindexed npm cache files and selected Homebrew downloads to Trash after you confirm. Keep downloads you need for offline installs. Macy never empties Trash.</p>
+        </details>
+        <details>
+          <summary>Can I clear Chrome’s cache?</summary>
+          <p>Macy estimates Chrome’s cache size and points you to Chrome’s own controls. Macy leaves your history, passwords and site data alone.</p>
+        </details>
+        <details>
+          <summary>Why does System Data show a different size?</summary>
+          <p>macOS includes many things in System Data, like snapshots and files shared between apps. Macy checks specific folders and shows free space separately. Items in Trash still occupy space.</p>
+        </details>
+        <details>
+          <summary>Does my data leave my Mac?</summary>
+          <p>Macy runs locally without an account or a server. Scan results stay in memory. Your pet, its position and your preferences are saved on your Mac.</p>
+        </details>
+        <details>
+          <summary>How do I change pets or turn off animations?</summary>
+          <p>Right-click your desktop pet and select <strong>Choose pet</strong>, or open <strong>Pets</strong> on the dashboard. You can turn off animations in Preferences. Macy also respects Reduce Motion.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer><a href="#top"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#paw"/></svg> Macy <span>1.0.0</span></a>
+    <a href="https://github.com/bip-krishna/Macy">GitHub <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a>
+    <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up"/></svg></a>
+  </footer>
+</body>
+</html>
