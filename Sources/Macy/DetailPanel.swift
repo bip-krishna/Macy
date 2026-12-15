@@ -52,7 +52,7 @@ struct DetailPanel: View {
             Button("Cancel", role: .cancel) {}
             Button("Move to Trash", role: .destructive) { model.clean(selected) }
         } message: {
-            Text("Mochi will recheck the selection (\(sizeText(selected.reduce(0) { $0 + $1.bytes }))) and move it to a folder in Trash. Future installs may need internet. Space is reclaimed when you delete that folder from Trash in Finder.")
+            Text("Macy will recheck the selection (\(sizeText(selected.reduce(0) { $0 + $1.bytes }))) and move it to a folder in Trash. Future installs may need internet. Space is reclaimed when you delete that folder from Trash in Finder.")
         }
     }
 
@@ -118,7 +118,7 @@ struct DetailPanel: View {
 
     private var guidance: some View {
         VStack(alignment: .leading, spacing: 13) {
-            Label("Mochi won’t change these files.", systemImage: "lock.fill").foregroundStyle(colors.green)
+            Label("Macy won’t change these files.", systemImage: "lock.fill").foregroundStyle(colors.green)
             if topic == .category(.docker) {
                 Button(model.survey?.counts[.docker] == nil ? "Measure Docker disk image" : "Check Docker again") {
                     model.checkDocker()

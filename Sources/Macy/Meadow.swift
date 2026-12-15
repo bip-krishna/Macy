@@ -57,10 +57,10 @@ struct Meadow: View {
             HStack {
                 Spacer()
                 Button { model.wake(greet: true) } label: {
-                    MochiCat(mood: model.mood, animated: !staticPet && model.animations)
+                    PetSprite(model.pet, mood: model.mood, animated: !staticPet && model.animations)
                         .frame(width: 100, height: 100)
                         .contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityLabel("Pet Mochi")
+                }.buttonStyle(.plain).accessibilityLabel("Pet Macy the \(model.pet.title)")
             }.padding(.trailing, 28).padding(.top, 18)
         }
         .frame(height: 146).clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))

@@ -9,7 +9,7 @@ struct InventoryTests {
     private func fixture(_ body: (URL) throws -> Void) throws {
         // Use a physical path. macOS exposes /tmp and /var as symbolic links.
         let parent = URL(filePath: "/private/tmp", directoryHint: .isDirectory)
-        let home = parent.appending(component: "Mochi-\(UUID())", directoryHint: .isDirectory)
+        let home = parent.appending(component: "Macy-\(UUID())", directoryHint: .isDirectory)
         try manager.createDirectory(at: home, withIntermediateDirectories: false)
         defer { try? manager.removeItem(at: home) }
         try body(home)

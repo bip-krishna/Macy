@@ -171,7 +171,7 @@ struct NpmIndexTests {
 
     private func withCache(_ run: (Cache) throws -> Void) throws {
         let root = URL(filePath: "/private/tmp", directoryHint: .isDirectory)
-            .appendingPathComponent("Mochi-npm-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("Macy-npm-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: root) }
         let fixture = Cache(home: root)

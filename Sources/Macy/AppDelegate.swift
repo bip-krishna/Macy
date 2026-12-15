@@ -14,8 +14,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.target = self
         item.button?.action = #selector(menuBarClick)
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        item.button?.setAccessibilityLabel("Mochi storage")
-        item.button?.image = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: "Mochi")
+        item.button?.setAccessibilityLabel("Macy storage")
+        item.button?.image = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: "Macy")
 
         let sprite = PetView(rootView: DesktopPet(model: model))
         sprite.clicked = { [weak self] in self?.showBoard() }
@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         sprite.rightClickMenu = menu
         sprite.setAccessibilityElement(true)
         sprite.setAccessibilityRole(.button)
-        sprite.setAccessibilityLabel("Mochi. Open Mac storage")
+        sprite.setAccessibilityLabel("Macy. Open Mac storage")
         pet.contentView = sprite
         pet.setContentSize(CGSize(width: 100, height: 100))
         if let saved = UserDefaults.standard.string(forKey: "petPosition") {
@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         host.sizingOptions = []
         board.contentView = host
         board.isMovableByWindowBackground = true
-        board.title = "Mochi storage"
+        board.title = "Macy storage"
         model.refreshStatus = { [weak self] in self?.refresh() }
         model.resetPosition = { [weak self] in
             self?.homePosition()
@@ -96,10 +96,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("Open storage", #selector(showBoard))
         add("Scan now", #selector(runScan), enabled: !model.inProgress)
         menu.addItem(.separator())
-        add(model.visible ? "Hide Mochi" : "Show Mochi", #selector(togglePet))
+        let selector = NSMenuItem(title: "Choose pet", action: nil, keyEquivalent: "")
+        let choices = NSMenu(title: "Choose pet")
+        for kind in PetKind.allCases {
+            let choice = NSMenuItem(title: kind.title, action: #selector(selectPet(_:)), keyEquivalent: "")
+            choice.target = self
+            choice.representedObject = kind.rawValue
+            choice.state = kind == model.pet ? .on : .off
+            choices.addItem(choice)
+        }
+        selector.submenu = choices
+        menu.addItem(selector)
+        add(model.visible ? "Hide Macy" : "Show Macy", #selector(togglePet))
         add("Preferences…", #selector(preferences), enabled: !model.moved)
         menu.addItem(.separator())
-        add("Quit Mochi", #selector(quit), enabled: !model.moved)
+        add("Quit Macy", #selector(quit), enabled: !model.moved)
+    }
+
+    @objc private func selectPet(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String, let kind = PetKind(rawValue: id) else { return }
+        model.pet = kind
     }
 
     @objc private func quit() { NSApp.terminate(nil) }
@@ -117,8 +133,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func refresh() {
         let info = model.capacity.map { "\(sizeText($0.free)) free" } ?? "Storage"
-        item.button?.toolTip = "Mochi · \(info)\nClick for storage, right-click for options."
+        item.button?.toolTip = "Macy · \(info)\nClick for storage, right-click for options."
         item.button?.title = model.low ? "!" : ""
+        pet.contentView?.setAccessibilityLabel("Macy the \(model.pet.title). Open Mac storage")
         pet.contentView?.toolTip = "\(info) · Click for storage or drag to move me"
         if model.visible && !pet.isVisible { pet.orderFrontRegardless() }
         if !model.visible && pet.isVisible { pet.orderOut(nil) }
@@ -186,7 +203,7 @@ private func floatingPanel(size: CGSize, desktopPet: Bool) -> NSPanel {
 private struct DesktopPet: View {
     let model: Model
     var body: some View {
-        MochiCat(mood: model.mood, animated: model.visible && model.animations)
+        PetSprite(model.pet, mood: model.mood, animated: model.visible && model.animations)
             .frame(width: 100, height: 100)
     }
 }

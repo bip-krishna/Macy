@@ -2,13 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "Mochi",
+    name: "Macy",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "Mochi", targets: ["Mochi"])],
+    products: [.executable(name: "Macy", targets: ["Macy"])],
     targets: [
         .target(name: "StorageKit"),
-        .executableTarget(name: "Mochi", dependencies: ["StorageKit"],
+        .executableTarget(name: "Macy", dependencies: ["StorageKit"],
                           swiftSettings: [.defaultIsolation(MainActor.self)]),
+        .testTarget(name: "MacyTests", dependencies: ["Macy"]),
         .testTarget(name: "StorageKitTests", dependencies: ["StorageKit"])
     ]
 )

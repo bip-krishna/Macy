@@ -60,7 +60,7 @@ enum Detail: Hashable {
         case .npm:
             "These files have been unchanged for 30 days or more and are absent from npm’s cache index. A lockfile can still use them. Keep them for offline installs. Your projects and installed packages stay in place."
         case .keptNpm:
-            "These files are recent or still referenced by npm. Removing them can prevent offline installs. Mochi leaves these downloads alone."
+            "These files are recent or still referenced by npm. Removing them can prevent offline installs. Macy leaves these downloads alone."
         case .category(let c):
             switch c {
             case .chrome:
@@ -78,7 +78,7 @@ enum Detail: Hashable {
             case .uv:
                 "Some Python environments link directly to this cache. Check the link mode of your projects before considering uv’s own cache tools."
             case .runtimes:
-                "These tools may be required by Codex to run tasks. Mochi leaves installed runtimes in place."
+                "These tools may be required by Codex to run tasks. Macy leaves installed runtimes in place."
             case .updates:
                 "These files can belong to pending Wispr Flow, Notion or Antigravity updates. Let the apps finish their updates."
             case .playwright:
@@ -101,6 +101,14 @@ enum Detail: Hashable {
 }
 
 @Observable final class Model {
+    var pet = PetKind.saved() {
+        didSet {
+            guard pet != oldValue else { return }
+            pet.save()
+            wake(greet: true)
+            refreshStatus?()
+        }
+    }
     var capacity = Capacity.read()
     var survey: Survey?
     var page: Detail?
@@ -135,7 +143,7 @@ enum Detail: Hashable {
 
     var low: Bool { capacity.map { $0.free < Int64(threshold) * 1_000_000_000 } ?? false }
 
-    var mood: CatMood {
+    var mood: PetMood {
         if inProgress { return .searching }
         if greeting { return .celebrating }
         if low { return .worried }
@@ -210,7 +218,7 @@ enum Detail: Hashable {
             let message: String
             do {
                 try await Cleanup().sendToTrash(files)
-                message = "Moved \(amount) to Trash. In Finder, delete only the Mochi folder from Trash to reclaim space."
+                message = "Moved \(amount) to Trash. In Finder, delete only the Macy folder from Trash to reclaim space."
                 wake(greet: true)
             } catch {
                 message = error.localizedDescription

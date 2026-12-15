@@ -11,7 +11,7 @@ import SwiftUI
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay(tile.strokeBorder(.white.opacity(0.5), lineWidth: 5))
                 .frame(width: 416, height: 416).shadow(color: .black.opacity(0.18), radius: 12, y: 8)
-            MochiCat(mood: .happy, animated: false).frame(width: 360, height: 360)
+            PetSprite(.kitten, mood: .happy, animated: false).frame(width: 360, height: 360)
         }.frame(width: 512, height: 512)
         for points in [16, 32, 128, 256, 512] {
             for factor in [1, 2] {

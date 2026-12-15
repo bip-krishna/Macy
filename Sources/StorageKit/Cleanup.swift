@@ -39,7 +39,7 @@ public enum CleanupError: LocalizedError {
         switch self {
         case .changed: "The selection changed. Scan again and check the new results."
         case .busy: "The cache was recently active. Let downloads finish, wait five minutes and scan again."
-        case .unavailable: "Mochi couldn’t verify this cache. No cleanup is available."
+        case .unavailable: "Macy couldn’t verify this cache. No cleanup is available."
         case .rolledBack: "Couldn’t move the group to Trash. The files are back in their original locations."
         case .recovery(let folder): "Some files could not be returned. Check \(folder.path) in Finder."
         }
@@ -148,7 +148,7 @@ public struct Cleanup: Sendable {
         guard Set(selection).isSubset(of: Set(report.files)) else { throw CleanupError.changed }
         try Task.checkCancellation()
         let parent = home.appending(path: "Library/Caches", directoryHint: .isDirectory)
-        let group = parent.appending(path: "Mochi - \(kind.rawValue) - \(UUID().uuidString.prefix(10))",
+        let group = parent.appending(path: "Macy - \(kind.rawValue) - \(UUID().uuidString.prefix(10))",
                                      directoryHint: .isDirectory)
         let cacheFD = try directoryFD(parent)
         defer { close(cacheFD) }
@@ -268,7 +268,7 @@ extension Cleanup {
               let names = try? FileManager.default.contentsOfDirectory(atPath: parent.path)
         else { return [] }
         return names.compactMap { name in
-            guard name.wholeMatch(of: /Mochi - (npm|homebrew) - [A-F0-9]{8}-[A-F0-9]/) != nil else { return nil }
+            guard name.wholeMatch(of: /(Macy|Mochi) - (npm|homebrew) - [A-F0-9]{8}-[A-F0-9]/) != nil else { return nil }
             let group = parent.appending(component: name, directoryHint: .isDirectory)
             return isPhysicalDirectory(group) ? group : nil
         }

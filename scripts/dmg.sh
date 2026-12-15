@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "${0:a:h:h}"
 mkdir -p .build dist
-work=$(mktemp -d "$PWD/.build/mochi-dmg.XXXXXXXX")
+work=$(mktemp -d "$PWD/.build/macy-dmg.XXXXXXXX")
 volume="$work/volume"
 mount="$work/check"
 mkdir "$volume" "$mount"
@@ -13,25 +13,25 @@ finish_image() {
     hdiutil detach "$mount" -quiet || return 1
   fi
   # Only the temporary build folder created by this invocation.
-  [[ "$work" == "$PWD/.build/mochi-dmg."* ]] && rm -rf -- "$work"
+  [[ "$work" == "$PWD/.build/macy-dmg."* ]] && rm -rf -- "$work"
 }
 trap finish_image EXIT
 
-MOCHI_OUTPUT_DIR="$work/product" scripts/package.sh
-app="$work/product/Mochi.app"
+MACY_OUTPUT_DIR="$work/product" scripts/package.sh
+app="$work/product/Macy.app"
 version=$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")
-archs=$(lipo -archs "$app/Contents/MacOS/Mochi")
-name="Mochi-${version}-${archs// /-}.dmg"
-ditto --noextattr --norsrc --noacl --noqtn "$app" "$volume/Mochi.app"
+archs=$(lipo -archs "$app/Contents/MacOS/Macy")
+name="Macy-${version}-${archs// /-}.dmg"
+ditto --noextattr --norsrc --noacl --noqtn "$app" "$volume/Macy.app"
 ln -s /Applications "$volume/Applications"
 cp Resources/ReadMe.txt "$volume/Read Me.txt"
-codesign --verify --strict "$volume/Mochi.app"
-hdiutil create -quiet -fs HFS+ -format UDZO -volname "Mochi $version" -srcfolder "$volume" "$work/$name"
+codesign --verify --strict "$volume/Macy.app"
+hdiutil create -quiet -fs HFS+ -format UDZO -volname "Macy $version" -srcfolder "$volume" "$work/$name"
 hdiutil verify "$work/$name"
 hdiutil attach -quiet -readonly -nobrowse -noautoopen -mountpoint "$mount" "$work/$name"
 mounted=1
-codesign --verify --deep --strict --verbose=2 "$mount/Mochi.app"
-cmp "$mount/Mochi.app/Contents/MacOS/Mochi" "$app/Contents/MacOS/Mochi"
+codesign --verify --deep --strict --verbose=2 "$mount/Macy.app"
+cmp "$mount/Macy.app/Contents/MacOS/Macy" "$app/Contents/MacOS/Macy"
 cmp "$mount/Read Me.txt" Resources/ReadMe.txt
 [[ "$(readlink "$mount/Applications")" == "/Applications" ]]
 hdiutil detach -quiet "$mount"

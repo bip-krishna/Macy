@@ -6,6 +6,7 @@ struct Dashboard: View {
     @Bindable var model: Model
     var close: () -> Void
     var staticPet = false
+    @State private var showingPets = false
     private var colors: Palette { Palette(dark: scheme == .dark) }
 
     var body: some View {
@@ -46,7 +47,7 @@ struct Dashboard: View {
                 Image(systemName: "pawprint.fill").foregroundStyle(colors.green)
                     .font(.system(size: 17, weight: .semibold))
             }
-            Text(model.page?.title ?? "Mochi")
+            Text(model.page?.title ?? "Macy")
                 .font(.system(size: model.page == nil ? 19 : 16, weight: .bold, design: .rounded))
                 .lineLimit(1).minimumScaleFactor(0.8)
             Spacer()
@@ -56,6 +57,25 @@ struct Dashboard: View {
                         .font(.system(size: 11, weight: .semibold))
                         .padding(.horizontal, 9).padding(.vertical, 4)
                         .background(colors.saffron.opacity(0.10), in: Capsule())
+                }
+                Button {
+                    showingPets.toggle()
+                } label: {
+                    HStack(spacing: 5) {
+                        Text("Pets").font(.system(size: 12, weight: .semibold, design: .rounded))
+                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                    }
+                    .foregroundStyle(colors.green)
+                    .padding(.horizontal, 10).frame(height: 26)
+                    .background(colors.green.opacity(0.1), in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .help("Choose your desktop pet")
+                .accessibilityValue(model.pet.title)
+                .popover(isPresented: $showingPets, arrowEdge: .bottom) {
+                    PetChooser(model: model) { showingPets = false }
+                        .frame(width: 372).padding(16).background(colors.paper)
                 }
                 iconButton("gearshape", "Preferences") { model.page = .settings }
             }
@@ -100,7 +120,7 @@ struct Dashboard: View {
                         group("Protected", locked: true, topics: [.category(.simulators), .category(.deviceSupport),
                               .category(.docker), .keptNpm, .category(.updates), .category(.uv),
                               .category(.runtimes), .category(.playwright), .category(.derivedData)])
-                        Text("Sizes show disk use in the folders Mochi checks. Some files may share disk space. macOS manages the full System Data category.")
+                        Text("Sizes show disk use in the folders Macy checks. Some files may share disk space. macOS manages the full System Data category.")
                             .font(.system(size: 12)).foregroundStyle(colors.sub)
                             .fixedSize(horizontal: false, vertical: true)
                     }.padding(18)
@@ -211,11 +231,11 @@ struct Dashboard: View {
     private var preferences: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 13) {
-                Meadow(model: model, staticPet: staticPet)
+                PetChooser(model: model)
                 VStack(spacing: 14) {
                     preference("Show desktop pet", $model.visible)
-                    preference("Animate Mochi", $model.animations)
-                    Button("Return Mochi to the corner") { model.resetPosition?() }
+                    preference("Animate Macy", $model.animations)
+                    Button("Return Macy to the corner") { model.resetPosition?() }
                         .buttonStyle(.link).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Divider()
@@ -227,13 +247,13 @@ struct Dashboard: View {
                     }.labelsHidden().frame(width: 90)
                 }
                 preference("Scan daily while running", $model.automatic)
-                Text("Mochi checks free space every 30 minutes. Drag to move the pet or right-click for shortcuts.")
+                Text("Macy checks free space every 30 minutes. Drag to move the pet or right-click for shortcuts.")
                     .fixedSize(horizontal: false, vertical: true).foregroundStyle(colors.sub)
                 Divider()
                 Label("Local only", systemImage: "lock.fill").fontWeight(.semibold)
-                Text("Scans never move files. Cleanup needs your approval every time. Mochi never empties Trash.")
+                Text("Scans never move files. Cleanup needs your approval every time. Macy never empties Trash.")
                     .fixedSize(horizontal: false, vertical: true).foregroundStyle(colors.sub)
-                Button("Quit Mochi") { NSApp.terminate(nil) }
+                Button("Quit Macy") { NSApp.terminate(nil) }
             }.padding(.horizontal, 20).padding(.bottom, 16)
         }
     }

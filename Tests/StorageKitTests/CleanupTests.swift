@@ -6,7 +6,7 @@ struct CleanupTests {
     let fm = FileManager.default
     let later = Date.now.addingTimeInterval(32 * 86_400)
     private func fixture(_ run: (URL, URL, URL) throws -> Void) throws {
-        let home = URL(filePath: "/private/tmp", directoryHint: .isDirectory).appending(path: "Mochi-\(UUID())")
+        let home = URL(filePath: "/private/tmp", directoryHint: .isDirectory).appending(path: "Macy-\(UUID())")
         let dir = home.appending(path: "Library/Caches/Homebrew/downloads", directoryHint: .isDirectory)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: home) }
@@ -86,14 +86,16 @@ struct CleanupTests {
 
 extension CleanupTests {
     @Test func showsOnlyRecognizedPhysicalRecoveryGroups() async throws {
-        let home = URL(filePath: "/private/tmp", directoryHint: .isDirectory).appending(path: "Mochi-\(UUID())")
+        let home = URL(filePath: "/private/tmp", directoryHint: .isDirectory).appending(path: "Macy-\(UUID())")
         let cache = home.appending(path: "Library/Caches")
-        let group = cache.appending(path: "Mochi - npm - 01234567-8", directoryHint: .isDirectory)
+        let group = cache.appending(path: "Macy - npm - 01234567-8", directoryHint: .isDirectory)
         try fm.createDirectory(at: group, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: home) }
-        try fm.createSymbolicLink(at: cache.appending(path: "Mochi - homebrew - 12345678-9"), withDestinationURL: home)
+        let previous = cache.appending(path: "Mochi - homebrew - ABCDEF12-3", directoryHint: .isDirectory)
+        try fm.createDirectory(at: previous, withIntermediateDirectories: false)
+        try fm.createSymbolicLink(at: cache.appending(path: "Macy - homebrew - 12345678-9"), withDestinationURL: home)
         let cleaner = Cleanup(home: home, now: .now) { _ in Issue.record("Read-only recovery check") }
         let found = await cleaner.recoveryGroups()
-        #expect(found.map(\.path) == [group.path])
+        #expect(found.map(\.path).sorted() == [group.path, previous.path].sorted())
     }
 }

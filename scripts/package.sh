@@ -5,16 +5,16 @@ if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app/Contents/Developer ]
   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 fi
 scripts/swift.sh build -c release
-bundle="${MOCHI_OUTPUT_DIR:-$PWD/dist}/Mochi.app"
+bundle="${MACY_OUTPUT_DIR:-$PWD/dist}/Macy.app"
 mkdir -p "$bundle/Contents/"{MacOS,Resources}
 cp Resources/Info.plist "$bundle/Contents/"
-cp .build/release/Mochi "$bundle/Contents/MacOS/Mochi.next"
-xcrun strip -S -x "$bundle/Contents/MacOS/Mochi.next"
-mv -f "$bundle/Contents/MacOS/Mochi.next" "$bundle/Contents/MacOS/Mochi"
+cp .build/release/Macy "$bundle/Contents/MacOS/Macy.next"
+xcrun strip -S -x "$bundle/Contents/MacOS/Macy.next"
+mv -f "$bundle/Contents/MacOS/Macy.next" "$bundle/Contents/MacOS/Macy"
 xcrun swiftc -swift-version 6 -default-isolation MainActor -target "$(uname -m)-apple-macosx14.0" \
-  -module-cache-path "$PWD/.build/ModuleCache" Sources/Mochi/MochiCat.swift scripts/Icon.swift -o .build/make-icon
-.build/make-icon .build/Mochi.iconset
-iconutil --convert icns .build/Mochi.iconset --output "$bundle/Contents/Resources/Mochi.icns"
+  -module-cache-path "$PWD/.build/ModuleCache" Sources/Macy/PetSprite.swift Sources/Macy/PetArtwork.swift scripts/Icon.swift -o .build/make-icon
+.build/make-icon .build/Macy.iconset
+iconutil --convert icns .build/Macy.iconset --output "$bundle/Contents/Resources/Macy.icns"
 plutil -lint "$bundle/Contents/Info.plist"
 codesign --force --sign - --timestamp=none "$bundle"
 codesign --verify --strict "$bundle"

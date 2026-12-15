@@ -1,25 +1,41 @@
 import SwiftUI
 
-enum CatMood: Hashable, Sendable {
+enum PetKind: String, CaseIterable, Identifiable, Sendable {
+    case kitten, corgi, rabbit, penguin
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+
+    static func saved(in defaults: UserDefaults = .standard) -> Self {
+        Self(rawValue: defaults.string(forKey: "desktopPetKind") ?? "") ?? .kitten
+    }
+
+    func save(in defaults: UserDefaults = .standard) {
+        defaults.set(rawValue, forKey: "desktopPetKind")
+    }
+}
+
+enum PetMood: CaseIterable, Hashable, Sendable {
     case happy, worried, sleepy, searching, celebrating
 }
 
 /// Hand-drawn 40-pixel sprites. Only the parts that change need additional poses.
-struct MochiCat: View {
-    let mood: CatMood
+struct PetSprite: View {
+    let kind: PetKind
+    let mood: PetMood
     let animated: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var scale
     @State private var beat = 0
 
-    init(mood: CatMood, animated: Bool = true) {
+    init(_ kind: PetKind, mood: PetMood, animated: Bool = true) {
+        self.kind = kind
         self.mood = mood
         self.animated = animated
     }
 
     var body: some View {
         let moving = animated && !reduceMotion
-        let frame = Kitten(mood: mood, beat: moving ? beat : 0)
+        let frame = PetFrame(kind, mood: mood, beat: moving ? beat : 0)
         let density = scale
         Canvas { context, size in
             frame.draw(in: &context, size: size, scale: density)
@@ -42,9 +58,9 @@ struct MochiCat: View {
     }
 }
 
-private struct Kitten {
+struct PetFrame {
     private static let width = 40
-    private var pixels = Array(repeating: Character("."), count: width * width)
+    private(set) var pixels = Array(repeating: Character("."), count: width * width)
 
     private static let palette: [Character: Color] = {
         func rgb(_ hex: Int) -> Color {
@@ -57,23 +73,36 @@ private struct Kitten {
             "W": rgb(0xfffcf1), "w": rgb(0xffefd4), "s": rgb(0xf2c5a4), "Z": rgb(0x8d88c6),
             "p": rgb(0xff9c99), "P": rgb(0xec626f), "r": rgb(0xb43d52),
             "l": rgb(0xd4f6a1), "m": rgb(0x77dfa9), "M": rgb(0x38aa8c), "g": rgb(0x24716a),
-            "a": rgb(0xc6f6ff), "b": rgb(0x73d4ed), "B": rgb(0x3478a0)
+            "a": rgb(0xc6f6ff), "b": rgb(0x73d4ed), "B": rgb(0x3478a0),
+            "U": rgb(0xfcf9ff), "v": rgb(0xe9e0ff), "V": rgb(0xc5afe5), "L": rgb(0x9b81c2),
+            "q": rgb(0xffd6e1), "Q": rgb(0xf593ae), "f": rgb(0xd86592),
+            "n": rgb(0x33415c), "N": rgb(0x485e80), "h": rgb(0x6789a5),
+            "d": rgb(0xc3deeb), "D": rgb(0x92b8d6), "R": rgb(0xe64444)
         ]
     }()
 
-    private mutating func stamp(_ art: String, _ x: Int, _ y: Int) {
+    mutating func stamp(_ art: String, _ x: Int, _ y: Int, mirror: Bool = false) {
         for (j, row) in art.split(separator: "\n").enumerated() {
             for (i, pixel) in row.enumerated() where pixel != "." {
-                pixels[(y + j) * Self.width + x + i] = pixel
+                let column = mirror ? x - i : x + i
+                guard (0..<Self.width).contains(column), (0..<Self.width).contains(y + j) else {
+                    assertionFailure("Sprite exceeds canvas")
+                    continue
+                }
+                pixels[(y + j) * Self.width + column] = pixel
             }
         }
     }
 
-    init(mood: CatMood, beat: Int) {
+    init(_ kind: PetKind, mood: PetMood, beat: Int) {
         let nod = mood == .sleepy ? 1 : 0
         let hop = mood == .celebrating && beat % 4 == 1 ? -2 : 0
         let sway = [0, 1, 1, 0, -1, -1][beat % 6]
         stamp("..._______________________\n_____________________________", 4, 37)
+        if kind != .kitten {
+            drawCompanion(kind, mood: mood, beat: beat, hop: hop, nod: nod, sway: sway)
+            return
+        }
         stamp(Self.tail, 25 + sway, 23 + hop + (sway == -1 ? 1 : 0))
         stamp(Self.body, 5, 25 + hop)
         let y = hop + nod
@@ -192,8 +221,8 @@ private struct Kitten {
     """
 
     private static let smile = "..ppp..\n...#...\n#..#..#\n.##.##."
-    private static let heart = ".rr.rr.\nrWPrPPr\nrPPPPPr\n.rPPPr.\n..rPr..\n...r..."
-    private static let glass = """
+    static let heart = ".rr.rr.\nrWPrPPr\nrPPPPPr\n.rPPPr.\n..rPr..\n...r..."
+    static let glass = """
     .......######...
     .....##mmmmmm##.
     ....#mlaaaaaam#.
