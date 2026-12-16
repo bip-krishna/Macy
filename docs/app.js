@@ -1,5 +1,6 @@
 import {landscape} from './windows.js'
 import {valley} from './scenes.js?v=2'
+import {setupReader} from './reader.js'
 
 const $ = query => document.querySelector(query)
 const all = query => Array.from(document.querySelectorAll(query))
@@ -7,6 +8,8 @@ const stage = $('.stage')
 const workspace = $('.workspace')
 const folder = $('.saver')
 const customizer = $('#customizer')
+const reader = $('#guide-mac')
+const readerPet = $('.finder-pet .sprite')
 const popup = $('.custom-window')
 const mini = $('.mini-desktop')
 let paintMini
@@ -29,7 +32,10 @@ let mode='day', selected='kitten', paused=false
 const still = () => paused || reduce.matches
 
 const clock = new Intl.DateTimeFormat(undefined, {hour:'numeric',minute:'2-digit'})
-const setClock = () => { $('time').textContent = clock.format(new Date()) }
+const setClock = () => {
+  const value=clock.format(new Date())
+  for(const time of all('time')) time.textContent=value
+}
 setClock()
 setInterval(setClock, 10000)
 
@@ -96,6 +102,10 @@ function resizePreview() {
   valley(backdrop,mode)(6)
 }
 function draw() {
+  if(reader.open) {
+    pose(readerPet,happy,elapsed)
+    return
+  }
   if(desktopOn) {
     paint(elapsed/1000)
     const mood=drag ? searching : pet.classList.contains('greet') ? cheering : mode==='night' ? sleepy : happy
@@ -321,7 +331,7 @@ function move(el,dx,dy,bounds) {
 function movable(el,handle,click) {
   let start, bounds, moved=false
   handle.onpointerdown=e=>{
-    if(e.target.closest('#close-customizer')) return
+    if(el.classList.contains('zoomed') || e.target.closest('#close-customizer,.doc-bar button')) return
     if(!e.isPrimary || e.button!==0 || (el.matches('.panel') && matchMedia('(max-width:787px)').matches)) return
     bounds=el.parentElement
     start={x:e.clientX,y:e.clientY}
@@ -395,7 +405,7 @@ function arrangeDemo() {
   all('.workspace .panel').forEach(resetPosition)
 }
 $('#arrange').onclick=$('#restore').onclick=()=>{arrange();menu.open=false;chime(392)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape' && !customizer.open)arrange()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && !customizer.open && !reader.open)arrange()})
 new ResizeObserver(arrange).observe(stage)
 let previewWidth
 new ResizeObserver(()=>{
@@ -490,3 +500,5 @@ new ResizeObserver(()=>{
   resetPosition(popup)
   if(!floating.hidden && floating.classList.contains('moved')) move(floating,0,0,mini)
 }).observe(customizer)
+
+setupReader({movable,resetPosition,still,chime,animate,pet:()=>selected,wallpaper:()=>mode})

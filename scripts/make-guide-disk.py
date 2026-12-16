@@ -1,4 +1,8 @@
-"""Regenerate the website’s optional Mac OS 8 guide after a release (pip install machfs==1.3)."""
+"""Regenerate the website’s optional Mac OS 8 guide after a release.
+
+Install machfs==1.3 and update the text below. Run this script, commit the
+resulting disk, then pin its commit in docs/reader.js before publishing the site.
+"""
 import hashlib
 import pathlib
 import struct

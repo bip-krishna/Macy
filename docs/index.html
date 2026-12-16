@@ -12,8 +12,9 @@
   <link rel="icon" href="assets/macy.png">
   <link rel="preload" as="font" href="assets/fredoka-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="reader.css">
   <noscript><style>.tools,.wallpapers,.try,.keys,.window,.hint,.demo,.shortcut.saver,nav a[href="#demo"]{display:none}.desktop .computer{pointer-events:none}</style></noscript>
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </head>
 <body id="top">
   <a class="skip" href="#download">Skip to download</a>
@@ -84,7 +85,7 @@
           <span class="titlebar"><span class="ridges" aria-hidden="true"></span><span class="filename">penguin.pet</span></span>
           <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
         </button>
-        <a href="#open-macy" class="shortcut manual"><svg aria-hidden="true"><use href="assets/field.svg#booklet"/></svg><span>Read Me</span></a>
+        <a href="#install" class="shortcut manual" aria-haspopup="dialog" aria-controls="guide-mac"><svg aria-hidden="true"><use href="assets/field.svg#booklet"/></svg><span>Read Me</span></a>
         <button class="shortcut saver" aria-haspopup="dialog" aria-controls="customizer"><svg aria-hidden="true"><use href="assets/field.svg#folder"/></svg><span>Customize</span></button>
         <div class="computer movable">
           <div class="cable" aria-hidden="true"></div>
@@ -242,6 +243,119 @@
       </div>
     </section>
   </main>
+  <dialog id="guide-mac" aria-label="Macy installation guide">
+    <div class="machine">
+      <div class="monitor">
+        <div class="mac-screen">
+          <div class="classic">
+            <div class="finder-bar">
+              <button class="about-macy" data-page="about" aria-label="About Macy" title="About Macy">
+                <svg aria-hidden="true"><use href="assets/field.svg#paw"/></svg>
+              </button>
+              <details>
+                <summary>File</summary>
+                <div class="finder-menu">
+                  <button data-page="install">Open Read Me</button>
+                  <button data-page="disk">Open Macy disk</button>
+                  <a href="#download" data-download>Download DMG…</a>
+                  <button data-action="hide">Close window</button>
+                  <button data-action="exit">Exit Mac</button>
+                </div>
+              </details>
+              <details>
+                <summary>View</summary>
+                <div class="finder-menu">
+                  <button data-action="zoom">Zoom window</button>
+                  <button data-action="center">Center window</button>
+                  <button data-action="wallpaper">Change wallpaper</button>
+                </div>
+              </details>
+              <details>
+                <summary>Help</summary>
+                <div class="finder-menu">
+                  <button data-page="launch">macOS blocked Macy?</button>
+                  <button data-page="about">About Macy</button>
+                  <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener">Apple’s guide ↗</a>
+                </div>
+              </details>
+              <time></time>
+              <button class="finder-exit" data-action="exit" title="Return to the website">Exit Mac</button>
+            </div>
+            <div class="finder">
+              <canvas aria-hidden="true"></canvas>
+              <div class="finder-icons">
+                <button data-page="disk"><svg aria-hidden="true"><use href="assets/field.svg#drive"/></svg><span>Macy HD</span></button>
+                <button data-page="install"><i class="page-icon" aria-hidden="true"></i><span>Read Me</span></button>
+                <button data-page="launch"><svg aria-hidden="true"><use href="assets/field.svg#booklet"/></svg><span>First launch</span></button>
+              </div>
+              <button class="finder-pet" data-page="about" title="About Macy" aria-label="Meet your pet"><span class="sprite kitten"></span></button>
+              <section class="document" aria-labelledby="document-name">
+                <div class="doc-bar">
+                  <button data-action="hide" title="Close window" aria-label="Close document"></button>
+                  <span class="grip"></span>
+                  <span id="document-name">Read Me.txt</span>
+                  <span class="grip"></span>
+                  <button data-action="zoom" title="Zoom window" aria-label="Zoom document" aria-pressed="false"></button>
+                </div>
+                <div class="doc-paper" tabindex="0" aria-label="Document contents">
+                  <article data-doc="install">
+                    <h2>Installing Macy</h2>
+                    <p>For Apple silicon Macs running macOS 14 or later.</p>
+                    <div class="transfer" aria-hidden="true">
+                      <div><img src="assets/macy.png" alt="">Macy</div>
+                      <span></span>
+                      <div><svg><use href="assets/field.svg#folder"/></svg>Applications</div>
+                    </div>
+                    <div class="steps"></div>
+                    <p>Macy hasn’t been notarized by Apple yet. If macOS can’t verify it, read <button class="doc-link" data-page="launch">First launch</button> before you continue.</p>
+                  </article>
+                  <article data-doc="launch" hidden></article>
+                  <article data-doc="disk" hidden>
+                    <h2>Macy HD</h2>
+                    <p>Inside the Macy disk image</p>
+                    <div class="disk-files">
+                      <button data-page="about"><img src="assets/macy.png" alt="">Macy.app</button>
+                      <button data-page="install"><svg aria-hidden="true"><use href="assets/field.svg#folder"/></svg>Applications</button>
+                      <button data-page="install"><i class="page-icon" aria-hidden="true"></i>Read Me.txt</button>
+                    </div>
+                    <p>On your own Mac, drag Macy into the Applications shortcut. This desktop is a preview.</p>
+                    <div class="volume-links"></div>
+                  </article>
+                  <article data-doc="about" hidden>
+                    <h2>About Macy</h2>
+                    <p>Macy is a desktop pet for your Mac. Click the pet to see how much space is free, or open <strong>Pets</strong> to switch companions.</p>
+                    <p>Scans run locally. Macy asks before moving anything to Trash.</p>
+                    <h3>About this computer</h3>
+                    <p>This interactive desktop is part of the website. The Mac OS 8 button starts an emulator from <a href="https://infinitemac.org/" target="_blank" rel="noopener">Infinite Mac</a> with a text copy of this guide.</p>
+                    <p>Macy itself runs on a modern Apple silicon Mac.</p>
+                  </article>
+                </div>
+                <div class="doc-footer">
+                  <a class="classic-key" href="#download" data-download>Download DMG</a>
+                  <button class="classic-key" id="turn-page" data-page="launch">First launch →</button>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div class="emulation" hidden>
+            <div class="boot-message" role="status"></div>
+            <div class="guest"></div>
+            <p>In <b>Macy Guide</b>, double-click <b>Read Me</b> or select it and choose <b>File → Open</b>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="chin">
+        <svg aria-hidden="true"><use href="assets/field.svg#paw"/></svg>
+        <i class="speaker" aria-hidden="true"></i>
+        <span class="machine-name">Macy</span>
+        <button id="boot" title="Start Mac OS 8 via Infinite Mac"><span>Boot Mac OS 8</span><small>via Infinite Mac</small></button>
+        <i class="drive-slot" aria-hidden="true"></i>
+        <button class="power-key" data-action="exit" title="Exit Mac" aria-label="Exit Mac and return to the website" autofocus>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v9M6 6a9 9 0 1 0 12 0"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="customizer" aria-labelledby="custom-title">
     <div class="custom-window">
       <div class="titlebar">
