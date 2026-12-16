@@ -47,7 +47,7 @@
             <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#brand-apple"/></svg>Download for Mac
           </a>
           <small>Free <i>·</i> Apple silicon <i>·</i> macOS 14+</small>
-          <a class="help" href="#install">Not notarized · Installation help</a>
+          <a class="help" href="#open-macy">Not notarized · How to open Macy</a>
         </div>
         <div class="hint" aria-hidden="true">drag us!
           <svg viewBox="0 0 85 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -131,9 +131,33 @@
             <li>Drag Macy into Applications and eject the disk image.</li>
             <li>Open Macy and click <strong>Pets</strong> to choose your companion.</li>
           </ol>
-          <p class="warning"><strong>Before you open it</strong><br>This build is ad hoc signed and hasn’t been notarized by Apple. macOS may block it. Read <a href="https://support.apple.com/en-us/102445">Apple’s safety guide</a> or <a href="https://github.com/bip-krishna/Macy#build-and-check">build from source</a>.</p>
+          <p class="warning"><strong>Before you open it</strong><br>This build is ad hoc signed and hasn’t been notarized by Apple. If macOS blocks Macy, <a href="#open-macy">see how to open it</a> or <a href="https://github.com/bip-krishna/Macy#build-and-check">build from source</a>.</p>
         </div>
       </div>
+      <article id="open-macy" aria-labelledby="guide-title" tabindex="-1">
+        <div class="titlebar"><span class="lights"></span>First launch</div>
+        <div class="guide-body">
+          <div>
+            <span class="sprite kitten" aria-hidden="true"></span>
+            <h3 id="guide-title">macOS blocked Macy?</h3>
+            <p>Apple hasn’t notarized Macy yet. You may see a warning that macOS can’t verify the developer or check Macy for malware. Continue only if you trust the <a href="https://github.com/bip-krishna/Macy/releases/tag/v1.0.0">official release</a> and are sure your copy is unchanged.</p>
+            <p class="caution"><strong>Don’t open Macy</strong> if macOS says it’s damaged, contains malware or will harm your Mac.</p>
+          </div>
+          <div>
+            <ol>
+              <li>In Finder, open <strong>Applications</strong> and double-click <strong>Macy</strong>. If the verification alert appears, dismiss it with <strong>Done</strong> or <strong>Cancel</strong>.</li>
+              <li>From the Apple menu, open <strong>System Settings</strong>. Select <strong>Privacy &amp; Security</strong> and scroll down to <strong>Security</strong>.</li>
+              <li>Find the message about <strong>Macy</strong>. Click <strong>Open Anyway</strong> and confirm with <strong>Open</strong>. If you see <strong>Open</strong> first, click it and choose <strong>Open Anyway</strong>. Authenticate on your Mac if prompted.</li>
+            </ol>
+            <p>macOS remembers this exception for Macy. Next time, just double-click the app.</p>
+            <details>
+              <summary>Can’t find “Open Anyway”?</summary>
+              <p>The option lasts <a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac">about an hour</a> after a blocked launch. Try opening Macy again, then return to Privacy &amp; Security. On a work or school Mac, your administrator may restrict this option.</p>
+            </details>
+            <a href="https://support.apple.com/en-us/102445">Apple’s guide to app warnings</a>
+          </div>
+        </div>
+      </article>
     </section>
     <section id="faq">
       <div class="questions">
