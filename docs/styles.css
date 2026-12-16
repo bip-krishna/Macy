@@ -74,7 +74,6 @@ canvas,.sprite,.case,.cable,.badge,.brand svg,.section-icon,.folder {image-rende
   background:radial-gradient(circle,#33507421 .9px,transparent 1.2px) center / 20px 20px;
   mask-image:linear-gradient(black 30%,transparent 86%);
 }
-.compact {display:none}
 .intro {
   position:absolute;top:41.5%;left:50%;transform:translate(-50%,-50%);
   text-align:center;width:max-content;z-index:1;
@@ -303,7 +302,8 @@ h2 {font-family:Fredoka,sans-serif;font-weight:630}
 .workspace .panel {border-radius:3px;box-shadow:inset 0 0 0 2px var(--paper),4px 4px 0 #172d47a6;max-width:380px}
 .workspace .panel .titlebar {border-radius:0;touch-action:none;cursor:grab;user-select:none;height:31px}
 .workspace .dragging .titlebar {cursor:grabbing}
-.prefs.panel {text-align:left;font-size:15px;letter-spacing:-.016em;font-weight:590;margin:0 auto}
+.prefs {text-align:left;font-size:15px;letter-spacing:-.016em;font-weight:590}
+.prefs.panel {margin:0 auto;text-align:left}
 .prefs label {display:flex;align-items:center;justify-content:space-between;padding:6px 0;gap:7px;cursor:pointer}
 .prefs input {
   appearance:none;cursor:pointer;width:19px;height:19px;margin:0;border:1.5px solid #172d47;
@@ -321,7 +321,7 @@ h2 {font-family:Fredoka,sans-serif;font-weight:630}
 .prefs label:has(select) {border-top:1px solid var(--line);padding-top:12px}
 #schedule {font-size:13px;line-height:1.4;font-weight:500;color:var(--sub);margin-top:9px;min-height:3em}
 .workspace .storage {margin:12px auto 0}
-.sandbox-pet {position:absolute;right:2.5%;bottom:3.5%;width:94px;z-index:7;pointer-events:none}
+.sandbox-pet {--x:0px;--y:0px;position:absolute;right:2.5%;bottom:3.5%;width:94px;z-index:7;pointer-events:none}
 .sandbox-pet button {display:block;width:100%;pointer-events:auto;cursor:grab;touch-action:none}
 .sandbox-pet.dragging button {cursor:grabbing}
 .sandbox-pet>span {position:absolute;right:100%;bottom:27%;transform:rotate(-7deg);font:700 24px/1 Caveat,cursive;white-space:nowrap;color:#162842;text-shadow:0 0 4px white,1px 1px 0 #fff}
@@ -346,7 +346,7 @@ h2 {font-family:Fredoka,sans-serif;font-weight:630}
   .demo>p {font-size:16px;padding-inline:8px;margin:10px 0 20px}
   .playground>.titlebar {font-size:13px}
   .playground .lights {left:10px;font-size:11px}
-  .prefs.panel {font-size:14px}
+  .prefs {font-size:14px}
   .prefs select {padding-inline:3px}
 }
 
@@ -527,8 +527,7 @@ footer span {font-size:13px;color:var(--muted);font-weight:550}
   .brand {font-size:16px;gap:4px;margin-right:2px}
   .brand .icon {width:21px;height:21px}
   .tools button {font-size:15px;width:31px}
-  .faq-link,.wide {display:none}
-  .compact {display:inline}
+  .faq-link {display:none}
   .wallpapers .menu {left:auto;right:-48px}
   .desktop {height:clamp(716px,calc(100svh - var(--bar)),920px)}
   .intro {top:43.5%}
@@ -537,6 +536,8 @@ footer span {font-size:13px;color:var(--muted);font-weight:550}
   .intro small {font-size:12.5px;margin-top:15px}
   .help {font-size:12px}
   .shortcut,.hint {display:none}
+  .shortcut.saver {display:grid;top:17%;left:50%;font-size:11px;gap:2px}
+  .saver svg {width:33px}
   .window.slot-1,.window.slot-2,.window.slot-3 {width:min(35cqw,18cqh)}
   .window.slot-1 {left:6%;top:4%}
   .window.slot-2 {right:6%;top:3%}
@@ -569,6 +570,61 @@ footer span {font-size:13px;color:var(--muted);font-weight:550}
   .tools button {width:27px}
   #restore {display:none}
   .demo h2 {font-size:36px}
+}
+/* The folder opens a single classic Mac window above the desktop. */
+:root:has(#customizer[open]) {overflow:hidden}
+#customizer {
+  position:fixed;inset:var(--bar) 0 0;margin:0;border:0;padding:0;
+  width:100%;height:calc(100% - var(--bar));max-width:none;max-height:none;
+  color:var(--ink);background:transparent;overflow:hidden;
+}
+#customizer[open] {display:grid;grid-template-rows:minmax(0,1fr);place-items:center}
+#customizer::backdrop {background:#13294b24}
+.custom-window {
+  display:flex;flex-direction:column;width:min(410px,calc(100vw - 26px));max-height:calc(100% - 24px);
+  translate:var(--x,0) var(--y,0);background:var(--card);
+  border:2px solid var(--ink);border-radius:4px;
+  box-shadow:inset 0 0 0 3px var(--paper),5px 5px 0 #142c49bb,0 18px 40px #142c4936;
+}
+.custom-window .titlebar {
+  flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  height:36px;border-radius:2px 2px 0 0;padding-inline:36px;font-size:15px;
+}
+.custom-window.dragging .titlebar {cursor:grabbing}
+.custom-window .titlebar .icon {position:absolute;right:8px;width:21px;height:21px;image-rendering:pixelated}
+#close-customizer {position:absolute;left:0;width:34px;height:100%;display:grid;place-items:center}
+#close-customizer::before {
+  content:"";width:15px;height:15px;border:1.5px solid currentColor;
+  background:linear-gradient(45deg,transparent 44%,currentColor 44% 56%,transparent 56%) center/9px 9px no-repeat,
+    linear-gradient(-45deg,transparent 44%,currentColor 44% 56%,transparent 56%) center/9px 9px no-repeat,var(--card);
+  box-shadow:1px 1px currentColor;
+}
+#close-customizer:is(:focus-visible,:hover) {background:var(--line);outline-offset:-3px}
+#close-customizer:active::before {translate:1px 1px;box-shadow:none}
+.custom-body {overflow:auto;overscroll-behavior:contain;padding:15px 18px 16px}
+.mini-desktop {
+  position:relative;height:112px;border:1.5px solid var(--ink);overflow:hidden;
+  background:#91cdf9;box-shadow:1px 1px 0 var(--ink);
+}
+.mini-desktop canvas {display:block;width:100%;height:100%}
+.mini-desktop .sandbox-pet {position:absolute;right:4%;bottom:4%;width:80px}
+.mini-desktop:has(.sandbox-pet[hidden])::after {
+  content:"Desktop pet hidden";position:absolute;inset:0;display:grid;place-items:center;
+  color:white;background:#13294b88;font-size:14px;text-shadow:0 1px 3px #142d48;
+}
+.sample-caption {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;
+  font-size:13px;color:var(--sub);padding:8px 0 10px;margin-bottom:12px;border-bottom:1px solid var(--line);
+}
+.sample-caption strong {color:var(--ink)}
+.custom-body #choices {justify-content:space-between;margin:8px 2px 12px}
+.custom-body #choices button {width:22%;max-width:64px}
+@media (max-width:430px), (max-height:680px) {
+  .custom-body {padding:11px 13px}
+  .sample-caption {font-size:12px;margin-bottom:8px;padding:6px 0}
+  .mini-desktop {height:92px}
+  .mini-desktop .sandbox-pet {width:70px}
+  .custom-body #choices button {max-width:54px}
 }
 :root.paused *,:root.paused *::after,:root.paused *::before {animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce) {

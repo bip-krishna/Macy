@@ -5,6 +5,11 @@ const $ = query => document.querySelector(query)
 const all = query => Array.from(document.querySelectorAll(query))
 const stage = $('.stage')
 const workspace = $('.workspace')
+const folder = $('.saver')
+const customizer = $('#customizer')
+const popup = $('.custom-window')
+const mini = $('.mini-desktop')
+let paintMini
 const floating = $('.sandbox-pet')
 const sprout = $('#wanderer')
 const pet = $('.pet')
@@ -101,7 +106,8 @@ function draw() {
       pose(sprite,el.classList.contains('dragging')?searching:resting,elapsed+1520*(index+1))
     })
   }
-  if(demoOn) {
+  if(customizer.open) paintMini(elapsed/1000)
+  if(demoOn || customizer.open) {
     const moving=$('#animate-pet').checked
     pose(actor, scanMood, elapsed, moving)
     pose(sprout, scanMood, elapsed, moving)
@@ -111,7 +117,7 @@ function animate() {
   clearInterval(timer)
   lastFrame=performance.now()
   draw()
-  if(!document.hidden && !still() && (desktopOn||demoOn)) {
+  if(!document.hidden && !still() && (desktopOn||demoOn||customizer.open)) {
     timer=setInterval(()=>{
       const now=performance.now()
       elapsed+=now-lastFrame
@@ -291,7 +297,9 @@ function configure() {
     : 'Macy still checks free space every 30 minutes. Start a cache scan whenever you like.'
   const low=idleMood()===worried
   $('.visual').classList.toggle('roomy',!low)
-  if($('#verdict')) $('#verdict').textContent=low?'Running low on space':'Plenty of room'
+  const message=low?'Running low on space':'Plenty of room'
+  if($('#verdict')) $('#verdict').textContent=message
+  $('#custom-status').textContent=message
   if(!scan.disabled) {
     clearTimeout(celebration)
     scanMood=idleMood()
@@ -300,7 +308,7 @@ function configure() {
 }
 for(const control of [threshold,automatic,visible,animated]) control.onchange=configure
 
-// One drag implementation for the home desktop, the two preview panels and pet.
+// One drag implementation for the desktop windows, preview panels and pet.
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value))
 function move(el,dx,dy,bounds) {
   const r=el.getBoundingClientRect(), area=bounds.getBoundingClientRect()
@@ -310,10 +318,12 @@ function move(el,dx,dy,bounds) {
   el.style.setProperty('--x',(offset('--x')+x)+'px')
   el.style.setProperty('--y',(offset('--y')+y)+'px')
 }
-function movable(el,handle,bounds,click) {
-  let start, moved=false
+function movable(el,handle,click) {
+  let start, bounds, moved=false
   handle.onpointerdown=e=>{
+    if(e.target.closest('#close-customizer')) return
     if(!e.isPrimary || e.button!==0 || (el.matches('.panel') && matchMedia('(max-width:787px)').matches)) return
+    bounds=el.parentElement
     start={x:e.clientX,y:e.clientY}
     moved=false
     handle.setPointerCapture(e.pointerId)
@@ -345,11 +355,12 @@ function movable(el,handle,bounds,click) {
   }
   if(click) handle.onclick=e=>{if(!moved || e.detail===0)click()}
 }
-for(const {el} of scenes) movable(el,el,stage,()=>choose(el.dataset.window))
-movable($('.computer'),$('.case'),stage)
-for(const panel of all('.workspace .panel')) movable(panel,panel.querySelector('.titlebar'),workspace)
+for(const {el} of scenes) movable(el,el,()=>choose(el.dataset.window))
+movable($('.computer'),$('.case'))
+movable(popup,popup.querySelector('.titlebar'))
+for(const panel of all('.workspace .panel')) movable(panel,panel.querySelector('.titlebar'))
 const mover=floating.querySelector('button')
-movable(floating,mover,workspace,()=>{
+movable(floating,mover,()=>{
   if(!scan.disabled) {
     clearTimeout(celebration)
     scanMood=cheering
@@ -372,7 +383,7 @@ mover.onkeydown=e=>{
   if(!step) return
   e.preventDefault()
   floating.classList.add('moved')
-  move(floating,...step,workspace)
+  move(floating,...step,floating.parentElement)
 }
 function arrange() {
   all('.movable').forEach(resetPosition)
@@ -380,11 +391,11 @@ function arrange() {
   $('.hint').hidden=false
 }
 function arrangeDemo() {
-  resetPosition(floating)
+  if(!customizer.open) resetPosition(floating)
   all('.workspace .panel').forEach(resetPosition)
 }
 $('#arrange').onclick=$('#restore').onclick=()=>{arrange();menu.open=false;chime(392)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')arrange()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && !customizer.open)arrange()})
 new ResizeObserver(arrange).observe(stage)
 let previewWidth
 new ResizeObserver(()=>{
@@ -393,7 +404,7 @@ new ResizeObserver(()=>{
     arrangeDemo()
     previewWidth=workspace.clientWidth
   } else {
-    for(const item of all('.workspace .panel, .sandbox-pet:not([hidden])')) move(item,0,0,workspace)
+    for(const item of workspace.querySelectorAll('.panel, .sandbox-pet:not([hidden])')) move(item,0,0,workspace)
   }
   resizePreview()
 }).observe(workspace)
@@ -411,3 +422,71 @@ $('#restart').onclick=()=>{
   arrangeDemo()
 }
 configure()
+
+// Share one set of controls and one draggable pet between both previews.
+const settings=$('#settings'), inlinePrefs=settings.parentElement
+function placePet(desktop) {
+  const old=floating.parentElement.getBoundingClientRect()
+  const before=floating.getBoundingClientRect()
+  desktop.append(floating)
+  if(!floating.classList.contains('moved')) return
+  resetPosition(floating)
+  if(floating.hidden) return
+  const area=desktop.getBoundingClientRect(), after=floating.getBoundingClientRect()
+  const x=(before.left-old.left)/Math.max(1,old.width-before.width)
+  const y=(before.top-old.top)/Math.max(1,old.height-before.height)
+  floating.classList.add('moved')
+  move(floating,area.left+x*(area.width-after.width)-after.left,
+    area.top+y*(area.height-after.height)-after.top,desktop)
+}
+
+// Animate from the actual folder, and back to it even after a window drag.
+let flight, closing=false
+function flyToFolder(reverse) {
+  const icon=folder.getBoundingClientRect(), box=popup.getBoundingClientRect()
+  const x=icon.left+icon.width/2-box.left-box.width/2
+  const y=icon.top+icon.height/2-box.top-box.height/2
+  return popup.animate([
+    {transform:'translate('+x+'px,'+y+'px) scale(.12)',opacity:.25},
+    {transform:'none',opacity:1}
+  ],{duration:reverse?170:250,easing:'cubic-bezier(.22,.85,.28,1)',direction:reverse?'reverse':'normal'})
+}
+folder.onclick=()=>{
+  if(customizer.open) return
+  resetPosition(popup)
+  inlinePrefs.style.minHeight=inlinePrefs.offsetHeight+'px'
+  $('.custom-body').append(settings)
+  paintMini=valley(mini.querySelector('canvas'),mode)
+  customizer.showModal()
+  $('.custom-body').scrollTop=0
+  placePet(mini)
+  animate()
+  chime(554)
+  if(!still()) flight=flyToFolder(false)
+}
+function closeCustomizer() {
+  if(closing || !customizer.open) return
+  closing=true
+  const finish=()=>{
+    inlinePrefs.append(settings)
+    inlinePrefs.style.minHeight=''
+    placePet(workspace)
+    customizer.close()
+    folder.focus({preventScroll:true})
+    closing=false
+    flight=paintMini=null
+    animate()
+  }
+  if(still() || !folder.offsetWidth) return finish()
+  if(flight?.playState==='running') flight.reverse()
+  else flight=flyToFolder(true)
+  flight.onfinish=finish
+}
+$('#close-customizer').onclick=closeCustomizer
+customizer.oncancel=e=>{e.preventDefault();closeCustomizer()}
+customizer.onclick=e=>{if(e.target===customizer) closeCustomizer()}
+new ResizeObserver(()=>{
+  if(!customizer.open || closing) return
+  resetPosition(popup)
+  if(!floating.hidden && floating.classList.contains('moved')) move(floating,0,0,mini)
+}).observe(customizer)

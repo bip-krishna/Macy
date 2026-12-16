@@ -11,16 +11,16 @@
   <meta name="theme-color" content="#f9f8f4">
   <link rel="icon" href="assets/macy.png">
   <link rel="preload" as="font" href="assets/fredoka-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=2">
-  <noscript><style>.tools,.wallpapers,.try,.keys,.window,.hint,.demo,.saver,nav a[href="#demo"]{display:none}.desktop .computer{pointer-events:none}</style></noscript>
-  <script type="module" src="app.js?v=2"></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <noscript><style>.tools,.wallpapers,.try,.keys,.window,.hint,.demo,.shortcut.saver,nav a[href="#demo"]{display:none}.desktop .computer{pointer-events:none}</style></noscript>
+  <script type="module" src="app.js?v=3"></script>
 </head>
 <body id="top">
   <a class="skip" href="#download">Skip to download</a>
   <header>
     <nav aria-label="Main">
       <a href="#top" class="brand"><svg class="icon" aria-hidden="true"><use href="assets/field.svg#paw"/></svg>Macy</a>
-      <a href="#demo"><span class="wide">Customize</span><span class="compact">Demo</span></a>
+      <a href="#demo">Demo</a>
       <a href="#install">Install</a>
       <a class="faq-link" href="#faq">FAQ</a>
       <details class="wallpapers">
@@ -85,7 +85,7 @@
           <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
         </button>
         <a href="#open-macy" class="shortcut manual"><svg aria-hidden="true"><use href="assets/field.svg#booklet"/></svg><span>Read Me</span></a>
-        <a href="#demo" class="shortcut saver"><svg aria-hidden="true"><use href="assets/field.svg#folder"/></svg><span>Customize</span></a>
+        <button class="shortcut saver" aria-haspopup="dialog" aria-controls="customizer"><svg aria-hidden="true"><use href="assets/field.svg#folder"/></svg><span>Customize</span></button>
         <div class="computer movable">
           <div class="cable" aria-hidden="true"></div>
           <div class="case" aria-hidden="true"></div>
@@ -125,21 +125,23 @@
           <canvas id="backdrop" width="540" height="300" aria-hidden="true"></canvas>
           <section class="prefs panel" aria-label="Sample preferences">
             <div class="titlebar"><span class="ridges" aria-hidden="true"></span>Preferences</div>
-            <strong>Choose your pet</strong>
-            <div id="choices" role="group" aria-label="Demo pet">
-              <button class="kitten" data-choice="kitten" aria-pressed="true" aria-label="Kitten" title="Kitten"><span class="sprite"></span></button>
-              <button class="corgi" data-choice="corgi" aria-pressed="false" aria-label="Corgi" title="Corgi"><span class="sprite"></span></button>
-              <button class="rabbit" data-choice="rabbit" aria-pressed="false" aria-label="Rabbit" title="Rabbit"><span class="sprite"></span></button>
-              <button class="penguin" data-choice="penguin" aria-pressed="false" aria-label="Penguin" title="Penguin"><span class="sprite"></span></button>
+            <div id="settings">
+              <strong>Choose your pet</strong>
+              <div id="choices" role="group" aria-label="Demo pet">
+                <button class="kitten" data-choice="kitten" aria-pressed="true" aria-label="Kitten" title="Kitten"><span class="sprite"></span></button>
+                <button class="corgi" data-choice="corgi" aria-pressed="false" aria-label="Corgi" title="Corgi"><span class="sprite"></span></button>
+                <button class="rabbit" data-choice="rabbit" aria-pressed="false" aria-label="Rabbit" title="Rabbit"><span class="sprite"></span></button>
+                <button class="penguin" data-choice="penguin" aria-pressed="false" aria-label="Penguin" title="Penguin"><span class="sprite"></span></button>
+              </div>
+              <label>Show desktop pet<input type="checkbox" id="show-pet" checked></label>
+              <label>Animate Macy<input type="checkbox" id="animate-pet" checked></label>
+              <button class="bevel" id="home">Return Macy to the corner</button>
+              <label>Look worried below
+                <select id="threshold"><option value="5">5 GB</option><option value="10">10 GB</option><option value="15">15 GB</option><option value="20" selected>20 GB</option><option value="30">30 GB</option><option value="50">50 GB</option></select>
+              </label>
+              <label>Scan daily while running<input type="checkbox" id="daily" checked></label>
+              <p id="schedule" role="status">Macy checks free space every 30 minutes and scans caches daily while running.</p>
             </div>
-            <label>Show desktop pet<input type="checkbox" id="show-pet" checked></label>
-            <label>Animate Macy<input type="checkbox" id="animate-pet" checked></label>
-            <button class="bevel" id="home">Return Macy to the corner</button>
-            <label>Look worried below
-              <select id="threshold"><option value="5">5 GB</option><option value="10">10 GB</option><option value="15">15 GB</option><option value="20" selected>20 GB</option><option value="30">30 GB</option><option value="50">50 GB</option></select>
-            </label>
-            <label>Scan daily while running<input type="checkbox" id="daily" checked></label>
-            <p id="schedule" role="status">Macy checks free space every 30 minutes and scans caches daily while running.</p>
           </section>
           <section class="storage panel" aria-label="Sample storage">
             <div class="titlebar"><span class="ridges" aria-hidden="true"></span>Mac storage</div>
@@ -159,8 +161,8 @@
           <div class="sandbox-pet">
             <span aria-hidden="true">drag me!</span>
             <button aria-label="Move preview pet" aria-describedby="move-help"><span class="sprite kitten" id="wanderer"></span></button>
+            <p id="move-help" class="sr">Drag the pet or use the arrow keys to move it. Press Home to return it to the corner.</p>
           </div>
-          <p id="move-help" class="sr">Drag the pet or use the arrow keys to move it. Press Home to return it to the corner.</p>
         </div>
       </div>
     </section>
@@ -240,6 +242,25 @@
       </div>
     </section>
   </main>
+  <dialog id="customizer" aria-labelledby="custom-title">
+    <div class="custom-window">
+      <div class="titlebar">
+        <button id="close-customizer" aria-label="Close Customize" title="Close" autofocus></button>
+        <span class="ridges" aria-hidden="true"></span>
+        <span id="custom-title">Customize Macy</span>
+        <svg class="icon" aria-hidden="true"><use href="assets/field.svg#paw"/></svg>
+      </div>
+      <div class="custom-body prefs">
+        <div class="mini-desktop">
+          <canvas width="224" height="68" aria-hidden="true"></canvas>
+        </div>
+        <div class="sample-caption">
+          <span>Sample disk · 18 GB free</span>
+          <strong id="custom-status" role="status"></strong>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <footer><a href="#top"><svg class="icon" aria-hidden="true"><use href="assets/field.svg#paw"/></svg> Macy <span>1.0.0</span></a>
     <a href="https://github.com/bip-krishna/Macy">GitHub <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a>
     <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up"/></svg></a>
