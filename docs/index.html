@@ -11,22 +11,36 @@
   <meta name="theme-color" content="#f9f8f4">
   <link rel="icon" href="assets/macy.png">
   <link rel="preload" as="font" href="assets/fredoka-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <noscript><style>.window,.tools,.hint,.try,#choices,.panel,.demo .copy p:last-of-type{display:none}.demo .spread{display:block;max-width:620px}.intro{top:36%}</style></noscript>
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <noscript><style>.tools,.wallpapers,.try,.keys,.window,.hint,.demo,.saver,nav a[href="#demo"]{display:none}.desktop .computer{pointer-events:none}</style></noscript>
+  <script type="module" src="app.js?v=2"></script>
 </head>
 <body id="top">
   <a class="skip" href="#download">Skip to download</a>
   <header>
     <nav aria-label="Main">
-      <a href="#top" class="brand"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#paw"/></svg>Macy</a>
-      <a href="#demo"><span class="wide">How it works</span><span class="compact">Demo</span></a>
+      <a href="#top" class="brand"><svg class="icon" aria-hidden="true"><use href="assets/field.svg#paw"/></svg>Macy</a>
+      <a href="#demo"><span class="wide">Customize</span><span class="compact">Demo</span></a>
       <a href="#install">Install</a>
-      <a href="#faq">FAQ</a>
+      <a class="faq-link" href="#faq">FAQ</a>
+      <details class="wallpapers">
+        <summary>Wallpaper</summary>
+        <div class="menu">
+          <div role="group" aria-label="Wallpaper colors">
+            <button data-mode="day" aria-pressed="true"><span></span>Daylight</button>
+            <button data-mode="sunset" aria-pressed="false"><span></span>Sunset</button>
+            <button data-mode="night" aria-pressed="false"><span></span>Moonlight</button>
+          </div>
+          <button id="arrange"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#restore"/></svg>Arrange desktop</button>
+          <button id="motion" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#player-pause"/></svg><span>Pause motion</span></button>
+          <button id="save"><svg class="icon" aria-hidden="true"><use href="assets/field.svg#disk"/></svg>Save wallpaper</button>
+          <span id="saved" role="status"></span>
+        </div>
+      </details>
       <a class="repo" href="https://github.com/bip-krishna/Macy">GitHub<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a>
     </nav>
     <div class="tools">
-      <button id="restore" hidden title="Reset pet windows" aria-label="Reset pet windows"><svg class="icon"><use href="assets/icons.svg#restore"/></svg></button>
+      <button id="restore" hidden title="Arrange desktop" aria-label="Arrange desktop"><svg class="icon"><use href="assets/icons.svg#restore"/></svg></button>
       <button id="sound" title="Sound effects" aria-label="Sound effects" aria-pressed="false"><svg class="icon"><use href="assets/icons.svg#volume-3"/></svg></button>
       <button id="theme" title="Night mode" aria-label="Night mode" aria-pressed="false"><svg class="icon"><use href="assets/icons.svg#moon"/></svg></button>
       <time></time>
@@ -34,17 +48,21 @@
   </header>
   <main>
     <section class="desktop" aria-label="Meet Macy">
+      <canvas id="valley" aria-hidden="true"></canvas>
       <div class="stage">
         <div class="intro">
-          <h1>macy<svg class="sprout" aria-hidden="true" viewBox="0 0 19 12" shape-rendering="crispEdges">
-            <path fill="#25202a" d="M1 2h5v1h2v2h2V3h1V2h1V1h6v5h-1v1h-2v1h-4v4H8V9H5V8H3V7H2V6H1Z"/>
-            <path fill="#58c58b" d="M2 3h4v1h1v1h1v3H5V7H4V6H3V5H2Zm8 4h1V4h1V3h1V2h4v3h-1v1h-2v1h-4Z"/>
-            <path fill="#aff589" d="M2 3h4v1H3v1H2Zm10 0h1V2h4v1h-3v1h-2Z"/>
-            <path fill="#238166" d="M9 7h1v5H9ZM6 6h1v1h1v1H6Zm5 0h1V5h2v1h-1v1h-2Z"/>
-          </svg></h1>
+          <h1>macy
+            <svg class="sprout" aria-hidden="true" viewBox="0 0 19 12" shape-rendering="crispEdges">
+              <path fill="#142c49" d="M1 2h5v1h2v2h2V3h1V2h1V1h6v5h-1v1h-2v1h-4v4H8V9H5V8H3V7H2V6H1Z"/>
+              <path fill="#58c58b" d="M2 3h4v1h1v1h1v3H5V7H4V6H3V5H2Zm8 4h1V4h1V3h1V2h4v3h-1v1h-2v1h-4Z"/>
+              <path fill="#c7fd70" d="M2 3h4v1H3v1H2Zm10 0h1V2h4v1h-3v1h-2Z"/>
+              <path fill="#238166" d="M9 7h1v5H9ZM6 6h1v1h1v1H6Zm5 0h1V5h2v1h-1v1h-2Z"/>
+            </svg>
+            <span class="stars" aria-hidden="true"></span>
+          </h1>
           <p>A desktop pet that keeps an eye<br>on your Mac’s storage.</p>
           <a class="download" id="download" href="https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg">
-            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#brand-apple"/></svg>Download for Mac
+            <svg class="icon" aria-hidden="true"><use href="assets/field.svg#apple"/></svg>Download for Mac
           </a>
           <small>Free <i>·</i> Apple silicon <i>·</i> macOS 14+</small>
           <a class="help" href="#open-macy">Not notarized · How to open Macy</a>
@@ -54,76 +72,112 @@
             <path d="M78 43C54 45 44 23 57 18C68 13 57 54 7 13M23 14L6 11L12 28"/>
           </svg>
         </div>
-        <div class="sparkles" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
-        <button type="button" class="window kitten" data-pet="kitten" aria-label="Choose kitten for the demo" aria-pressed="true">
-          <span class="titlebar"><span class="lights"></span>kitten.pet</span>
+        <button class="window movable slot-1 corgi" data-window="corgi" aria-label="Choose corgi for the demo">
+          <span class="titlebar"><span class="lights" aria-hidden="true"></span><span class="filename">corgi.pet</span></span>
           <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
-          <span class="bubble" aria-hidden="true"></span>
         </button>
-        <button type="button" class="window rabbit" data-pet="rabbit" aria-label="Choose rabbit for the demo" aria-pressed="false">
-          <span class="titlebar"><span class="lights"></span>rabbit.pet</span>
+        <button class="window movable slot-2 rabbit" data-window="rabbit" aria-label="Choose rabbit for the demo">
+          <span class="titlebar"><span class="lights" aria-hidden="true"></span><span class="filename">rabbit.pet</span></span>
           <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
-          <span class="bubble" aria-hidden="true"></span>
         </button>
-        <button type="button" class="window penguin" data-pet="penguin" aria-label="Choose penguin for the demo" aria-pressed="false">
-          <span class="titlebar"><span class="lights"></span>penguin.pet</span>
+        <button class="window movable slot-3 penguin" data-window="penguin" aria-label="Choose penguin for the demo">
+          <span class="titlebar"><span class="ridges" aria-hidden="true"></span><span class="filename">penguin.pet</span></span>
           <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
-          <span class="bubble" aria-hidden="true"></span>
         </button>
-        <button type="button" class="window corgi" data-pet="corgi" aria-label="Choose corgi for the demo" aria-pressed="false">
-          <span class="titlebar"><span class="lights"></span>corgi.pet</span>
-          <span class="scene"><canvas width="96" height="65" aria-hidden="true"></canvas><span class="sprite"></span></span>
-          <span class="bubble" aria-hidden="true"></span>
-        </button>
-        <span class="sr" id="message" aria-live="polite"></span>
-        <noscript><img width="450" class="poster" alt="Kitten, corgi, rabbit and penguin" src="macy-pets.png"></noscript>
-      </div>
-      <canvas id="hills" aria-hidden="true"></canvas>
-      <a class="try" href="#demo">Try a scan<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-down"/></svg></a>
-    </section>
-    <section id="demo" class="demo">
-      <div class="spread">
-        <div class="copy">
-          <h2>What’s eating<br> my storage?</h2>
-          <p>Click your pet for a look at free space and the caches on your Mac. Macy checks locally, flags older downloads and asks before moving anything to Trash.</p>
-          <p>Pick a pet and try a scan with <strong>sample data</strong>. This page can’t see your files.</p>
-          <div id="choices" role="group" aria-label="Demo pet">
-            <button class="kitten" data-choice="kitten" aria-pressed="true" aria-label="Kitten"><span class="sprite"></span></button>
-            <button class="corgi" data-choice="corgi" aria-pressed="false" aria-label="Corgi"><span class="sprite"></span></button>
-            <button class="rabbit" data-choice="rabbit" aria-pressed="false" aria-label="Rabbit"><span class="sprite"></span></button>
-            <button class="penguin" data-choice="penguin" aria-pressed="false" aria-label="Penguin"><span class="sprite"></span></button>
-          </div>
-        </div>
-        <div class="panel" aria-label="Sample Macy dashboard">
-          <div class="titlebar"><span class="lights"></span>Macy <span>· Demo</span></div>
-          <div class="visual">
-            <div>Mac storage<strong>18 GB <span>free</span></strong><div class="meter"></div><span>93% of 256 GB used</span></div>
-            <span class="sprite kitten" id="actor"></span>
-          </div>
-          <div id="samples">
-            <div class="greeting">
-              <strong>Running low on space</strong>
-              <p>Let’s see which caches are worth a look.</p>
+        <a href="#open-macy" class="shortcut manual"><svg aria-hidden="true"><use href="assets/field.svg#booklet"/></svg><span>Read Me</span></a>
+        <a href="#demo" class="shortcut saver"><svg aria-hidden="true"><use href="assets/field.svg#folder"/></svg><span>Customize</span></a>
+        <div class="computer movable">
+          <div class="cable" aria-hidden="true"></div>
+          <div class="case" aria-hidden="true"></div>
+          <svg class="badge" aria-hidden="true"><use href="assets/field.svg#paw"/></svg>
+          <div class="glass">
+            <div class="pixels" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i>
             </div>
+            <button class="pet" aria-label="Pet the kitten" title="Pet or drag me">
+              <span class="sprite kitten" id="buddy"></span>
+            </button>
+            <span id="greeting" aria-hidden="true"></span>
           </div>
-          <button class="scan" id="scan"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg><span>Run sample scan</span></button>
-          <div role="status" id="status" class="sr"></div>
+          <div class="keys" role="group" aria-label="Choose a pet">
+            <button class="kitten" data-choice="kitten" aria-pressed="true" title="Kitten" aria-label="Kitten"><span class="sprite"></span></button>
+            <button class="corgi" data-choice="corgi" aria-pressed="false" title="Corgi" aria-label="Corgi"><span class="sprite"></span></button>
+            <button class="rabbit" data-choice="rabbit" aria-pressed="false" title="Rabbit" aria-label="Rabbit"><span class="sprite"></span></button>
+            <button class="penguin" data-choice="penguin" aria-pressed="false" title="Penguin" aria-label="Penguin"><span class="sprite"></span></button>
+          </div>
+
+        </div>
+        <div class="hearts" aria-hidden="true"></div>
+        <span class="sr" id="message" role="status"></span>
+      </div>
+      <a class="try" href="#demo">Try a scan<svg class="icon" aria-hidden="true"><use href="assets/field.svg#down"/></svg></a>
+    </section>
+    <section id="demo" class="demo" aria-labelledby="demo-title">
+      <h2 id="demo-title">Make Macy yours.</h2>
+      <p>Pick a pet, drag it around and try a scan. This preview uses sample data.</p>
+      <div class="playground">
+        <div class="titlebar">
+          <span class="lights" aria-hidden="true"></span>
+          Macy · Demo
+          <button id="restart" title="Reset preview" aria-label="Reset preview"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#restore"/></svg></button>
+        </div>
+        <div class="workspace">
+          <canvas id="backdrop" width="540" height="300" aria-hidden="true"></canvas>
+          <section class="prefs panel" aria-label="Sample preferences">
+            <div class="titlebar"><span class="ridges" aria-hidden="true"></span>Preferences</div>
+            <strong>Choose your pet</strong>
+            <div id="choices" role="group" aria-label="Demo pet">
+              <button class="kitten" data-choice="kitten" aria-pressed="true" aria-label="Kitten" title="Kitten"><span class="sprite"></span></button>
+              <button class="corgi" data-choice="corgi" aria-pressed="false" aria-label="Corgi" title="Corgi"><span class="sprite"></span></button>
+              <button class="rabbit" data-choice="rabbit" aria-pressed="false" aria-label="Rabbit" title="Rabbit"><span class="sprite"></span></button>
+              <button class="penguin" data-choice="penguin" aria-pressed="false" aria-label="Penguin" title="Penguin"><span class="sprite"></span></button>
+            </div>
+            <label>Show desktop pet<input type="checkbox" id="show-pet" checked></label>
+            <label>Animate Macy<input type="checkbox" id="animate-pet" checked></label>
+            <button class="bevel" id="home">Return Macy to the corner</button>
+            <label>Look worried below
+              <select id="threshold"><option value="5">5 GB</option><option value="10">10 GB</option><option value="15">15 GB</option><option value="20" selected>20 GB</option><option value="30">30 GB</option><option value="50">50 GB</option></select>
+            </label>
+            <label>Scan daily while running<input type="checkbox" id="daily" checked></label>
+            <p id="schedule" role="status">Macy checks free space every 30 minutes and scans caches daily while running.</p>
+          </section>
+          <section class="storage panel" aria-label="Sample storage">
+            <div class="titlebar"><span class="ridges" aria-hidden="true"></span>Mac storage</div>
+            <div class="visual">
+              <div><strong>18 GB <span>free</span></strong><div class="meter"></div><span>93% of 256 GB used</span></div>
+              <span class="sprite kitten" id="actor"></span>
+            </div>
+            <div id="samples">
+              <div class="greeting">
+                <strong id="verdict">Running low on space</strong>
+                <p>See which caches you can review. Macy asks before moving anything to Trash.</p>
+              </div>
+            </div>
+            <button class="scan" id="scan"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg><span>Run sample scan</span></button>
+            <div role="status" id="status" class="sr"></div>
+          </section>
+          <div class="sandbox-pet">
+            <span aria-hidden="true">drag me!</span>
+            <button aria-label="Move preview pet" aria-describedby="move-help"><span class="sprite kitten" id="wanderer"></span></button>
+          </div>
+          <p id="move-help" class="sr">Drag the pet or use the arrow keys to move it. Press Home to return it to the corner.</p>
         </div>
       </div>
     </section>
     <section id="install">
       <div class="spread">
         <div class="disk">
-          <div class="titlebar"><span class="lights"></span>Macy 1.0.0</div>
+          <div class="titlebar"><span class="ridges" aria-hidden="true"></span>Macy 1.0.0</div>
           <div class="install-art" aria-hidden="true">
             <div><img width="100" height="100" loading="lazy" src="assets/macy.png" alt="">Macy</div>
             <svg class="icon"><use href="assets/icons.svg#arrow-right"/></svg>
-            <div><span class="folder"><svg class="icon"><use href="assets/icons.svg#brand-apple"/></svg></span>Applications</div>
+            <div><svg class="folder"><use href="assets/field.svg#folder"/></svg>Applications</div>
           </div>
-          <a class="download" href="https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download DMG</a>
+          <a class="download" href="https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="assets/field.svg#down"/></svg>Download DMG</a>
           <div class="checks"><a href="https://github.com/bip-krishna/Macy/releases/tag/v1.0.0">Release notes</a> · <a href="https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg.sha256">SHA-256</a></div>
         </div>
         <div class="copy">
+          <svg class="section-icon" aria-hidden="true"><use href="assets/field.svg#disk"/></svg>
           <h2>Bring Macy home.</h2>
           <p>For Apple silicon Macs running macOS 14 or later.</p>
           <ol>
@@ -135,7 +189,7 @@
         </div>
       </div>
       <article id="open-macy" aria-labelledby="guide-title" tabindex="-1">
-        <div class="titlebar"><span class="lights"></span>First launch</div>
+        <div class="titlebar"><span class="ridges" aria-hidden="true"></span>First launch</div>
         <div class="guide-body">
           <div>
             <span class="sprite kitten" aria-hidden="true"></span>
@@ -161,6 +215,7 @@
     </section>
     <section id="faq">
       <div class="questions">
+        <svg class="section-icon" aria-hidden="true"><use href="assets/field.svg#booklet"/></svg>
         <h2>Curious?</h2>
         <details>
           <summary>Will Macy delete anything on its own?</summary>
@@ -185,7 +240,7 @@
       </div>
     </section>
   </main>
-  <footer><a href="#top"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#paw"/></svg> Macy <span>1.0.0</span></a>
+  <footer><a href="#top"><svg class="icon" aria-hidden="true"><use href="assets/field.svg#paw"/></svg> Macy <span>1.0.0</span></a>
     <a href="https://github.com/bip-krishna/Macy">GitHub <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a>
     <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up"/></svg></a>
   </footer>

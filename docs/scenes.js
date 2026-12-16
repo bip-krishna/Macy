@@ -1,228 +1,335 @@
-// Draw each landscape once at pixel scale. Only the short effects layers change.
-function painter(canvas) {
-  const ctx = canvas.getContext('2d')
-  const W = canvas.width, H = canvas.height
-  const rect = (x, y, w, h, color) => {
-    ctx.fillStyle = color
-    ctx.fillRect(Math.round(x), Math.round(y), w, h)
-  }
-  function oval(x, y, a, b, color) {
-    for (let i = -b; i <= b; i++) {
-      const r = Math.round(a * Math.sqrt(1 - i * i / (b * b + .5)))
-      rect(x - r, y + i, 2 * r + 1, 1, color)
-    }
-  }
-  function sky(...colors) {
-    const g = ctx.createLinearGradient(0, 0, 0, H * .8)
-    colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c))
-    rect(0, 0, W, H, g)
-  }
-  function ridge(ground, hue, edge, line = 1) {
-    for (let x = 0; x < W; x++) {
-      const y = Math.round(ground(x))
-      rect(x, y, 1, H - y, hue)
-      if (edge) rect(x, y, 1, line, edge)
-    }
-  }
-  function cloud(x, y, color, shade) {
-    rect(x - 14, y, 30, 2, shade)
-    rect(x - 10, y + 2, 20, 1, shade)
-    rect(x - 11, y - 1, 23, 2, color)
-    rect(x - 9, y - 3, 7, 2, color)
-    rect(x - 5, y - 5, 10, 5, color)
-    rect(x - 3, y - 6, 6, 2, color)
-    rect(x + 4, y - 2, 5, 2, color)
-    rect(x + 17, y + 1, 3, 1, color)
-  }
-  function star(x, y, c) {
-    rect(x, y - 1, 1, 3, c)
-    rect(x - 1, y, 3, 1, c)
-  }
-  function flower(x, y, color, stem) {
-    rect(x, y, 1, 4, stem)
-    rect(x - 1, y + 2, 1, 1, stem)
-    star(x, y, color)
-    rect(x, y, 1, 1, '#ffb835')
-  }
-  function bush(x, y, r, [dark, mid, light]) {
-    oval(x, y, r, r, dark)
-    oval(x - 1, y - 2, r - 1, r - 1, mid)
-    oval(x - 2, y - 3, r - 3, r - 3, light)
-    rect(x, y - r + 1, 2, 2, light)
-    rect(x - r + 2, y, 2, 1, light)
-    rect(x + 2, y - 1, 2, 2, mid)
-    rect(x + r - 3, y + 1, 2, 2, mid)
-  }
-  return {ctx, W, H, rect, oval, sky, ridge, cloud, star, flower, bush}
-}
+// The valley is painted at pixel scale. Cache all terrain and cloud layers so
+// animation only needs a few small moving details and two drifting cloud banks.
+const {sin, cos, PI, round, floor, abs} = Math
 
-function rng(seed) {
+function random(seed) {
   return n => {
-    seed = (seed * 16807) % 2147483647
-    return Math.floor(seed / 2147483647 * n)
+    seed = seed * 16807 % 2147483647
+    return floor(n * seed / 2147483647)
   }
 }
 
-function garden(p, spring) {
-  const {sky, cloud, ridge, rect, bush, flower, oval} = p
-  const random = rng(27)
-  const green = ['#388f66','#64b853','#a1d951']
-  const pink = ['#de729d','#ff99ba','#ffc5d0']
-  const foliage = spring ? pink : green
-  if (spring) sky('#e6b6ec','#ffd2ce','#fff8dc')
-  else sky('#73ccff','#9be2ff','#ffffe2')
-  oval(spring ? 24 : 75, 14, 7, 7, spring ? '#fffbe7' : '#fff9b3')
-  cloud(14, 16, '#fffef6', spring ? '#f7daf0' : '#e2f9ff')
-  cloud(74, 23, '#fffef6', spring ? '#f7daf0' : '#e2f9ff')
-  ridge(x => 35 + 4 * Math.sin(x / 9) - 3 * Math.cos(x / 8),
-    spring ? '#deb4dd' : '#79d3c1', spring ? '#f4cade' : '#90e2c7', 2)
-  ridge(x => 42 + 4 * Math.sin(x / 12 + 4), spring ? '#c597ca' : '#4ab4a2')
-  rect(0, 43, 96, 9, spring ? '#f7c4dc' : '#a7eee6')
-  for (let i=0;i<18;i++) rect(random(96), 43 + random(6), random(9), 1,'#fff9db')
-  // Staggered canopy and branches wrap around the window edge.
-  const tx = spring ? 87 : 6
-  rect(tx-2, 22, 5, 30, '#915160')
-  rect(tx-2, 26, 2, 25, '#ba7060')
-  for (let i=0;i<11;i++) rect(tx-i, 36-i, 3, 3,'#915160')
-  for (const [x, y, r] of [[0,24,11],[-12,21,9],[11,20,10],[-7,12,9],[6,10,10],[0,8,8]]) {
-    bush(tx+x, y, r, foliage)
+function surface(w, h) {
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  function box(x,y,width,height,c) {
+    ctx.fillStyle = c
+    ctx.fillRect(round(x),round(y),width,height)
   }
-  for (let i=0;i<6;i++) {
-    bush(i*6-3,50+random(5),random(5)+5, spring ? pink : green)
-    bush(96-i*5,49+random(6),random(6)+5,foliage)
-  }
-  ridge(x => 50 + 2 * Math.sin(x / 19), spring ? '#a5cb79' : '#82c952', '#d8ee79', 3)
-  for (let i=0;i<94;i++) {
-    const x=random(96), y=52+random(14)
-    rect(x,y,random(3)+1,1,['#c1e95d','#71b149','#ddf984'][i%3])
-  }
-  for (const x of [2,8,13,17,25,32,65,73,79,82,90,94]) {
-    flower(x,53+random(11),['#fffdf3','#ff8591','#fff29d'][random(3)],'#408644')
-  }
-}
-
-function glacier({sky,rect,oval,ridge,star}) {
-  const random = rng(53)
-  sky('#373776','#636acc','#dda1d7')
-  for(let i=0;i<55;i++) rect(random(96),random(31),1,1,'#bfbafe')
-  for(const [x,y] of [[6,8],[19,24],[77,19],[61,7],[29,12]]) star(x,y,'#fffbea')
-  oval(83,11,6,6,'#ffface')
-  oval(85,9,5,5,'#5456ac')
-  for(const [x0,y0,slope] of [[9,24,.73],[28,31,1],[87,26,1],[72,32,.8]]) {
-    for(let x=-21;x<=21;x++) {
-      const y = y0 + Math.round(Math.abs(x)*slope)
-      rect(x+x0,y,1,24,x>0?'#757dc7':'#a7b9ef')
-      if(y-y0<7) rect(x+x0,y,1,2+random(3),x>0?'#bed5ff':'#fffaff')
+  function oval(x,y,rx,ry,c) {
+    for (let i = -ry; i <= ry; i++) {
+      const r = round(rx * Math.sqrt(1 - i*i/(ry*ry+.01)))
+      box(x-r,y+i,2*r+1,1,c)
     }
   }
-  rect(0,43,96,22,'#5a80c7')
-  for(let i=0;i<50;i++) rect(random(96),43+random(20),random(7)+2,1,'#94c7f6')
-  ridge(x=>52+2*Math.sin(x/17)-Math.cos(x/6),'#b3e4fd','#faf8ff',4)
-  for(let i=0;i<28;i++) rect(random(96),55+random(10),random(4)+1,1,'#e8fbff')
-  for(const [x,y,h] of [[4,51,19],[13,54,15],[86,52,12],[92,50,23]]) {
-    rect(x-1,y-5,3,6,'#4a4483')
-    for(let i=0;i<h;i++) {
-      const r = Math.floor(i/6+i%6/2.3)
-      rect(x-r,y-h-4+i,r*2+1,1,i%6>3?'#42629c':'#72a6d4')
-      if(i%6===0) rect(x-r-1,y-h-4+i,r*2+3,1,'#eff6ff')
-    }
+  function line(x,y,u,v,c,size=1) {
+    const n = Math.max(1,abs(u-x),abs(v-y))
+    for(let i=0;i<=n;i++) box(x+(u-x)*i/n,y+(v-y)*i/n,size,size,c)
+  }
+  function shade(y0,y1,colors) {
+    const gradient = ctx.createLinearGradient(0,y0,0,y1)
+    colors.forEach((c,i)=>gradient.addColorStop(i/(colors.length-1),c))
+    box(0,y0,w,y1-y0,gradient)
+  }
+  return {canvas,ctx,box,oval,line,shade}
+}
+
+const palettes = {
+  day: {
+    sky:['#55a7f4','#85c9ff','#afdeff','#d2f2ff','#fffddc'],
+    cloud:['#88c5f6','#a9dafa','#d2eeff','#ecfaff','#fffff3'],
+    ridge:['#93cfee','#74b7df','#62aace','#4e96b6','#4c9f9e','#57b28c'],
+    lake:['#c2fbff','#6bcfea','#3da2ce'], glint:'#eeffff',
+    grass:['#176566','#25836a','#439951','#62b64b','#8dce4b','#afe563','#d6f476','#fff69b'],
+    flowers:['#fffcea','#ff9493','#ffce48','#fffdf9','#dfa5fc'],
+    roof:'#bd5a49', wall:'#fff2c3', window:'#654956'
+  },
+  sunset: {
+    sky:['#907cd8','#e39ad8','#ffa4ac','#ffcca2','#fff4ad'],
+    cloud:['#c081bf','#df8daf','#f5a8ab','#ffcaad','#ffe8bb'],
+    ridge:['#d48ca5','#bd80a0','#9f76a2','#7865a0','#66629a','#646789'],
+    lake:['#fff09c','#ff9983','#ac78a1'], glint:'#fff5c7',
+    grass:['#3d4164','#535278','#856070','#a77966','#cd9458','#f1b452','#ffdc78','#ffed9c'],
+    flowers:['#fff2bb','#fa8378','#ffd844','#fff4ed','#db9aff'],
+    roof:'#ad465b', wall:'#ffe6b9', window:'#ff9e54'
+  },
+  night: {
+    sky:['#0d173c','#162b60','#224683','#465b99','#af8ebb'],
+    cloud:['#2a4985','#395893','#466197','#5c78ae','#758ac1'],
+    ridge:['#53649b','#46578c','#354c83','#2b4372','#25396d','#263967'],
+    lake:['#b8ccee','#5584bc','#2e549c'], glint:'#cfe6ff',
+    grass:['#0d1936','#162648','#1c3453','#1e4863','#205d6f','#337789','#62a69a','#92cbb6'],
+    flowers:['#b4ddfa','#cd93bd','#ffde8d','#adc4fc','#a2a2fd'],
+    roof:'#35264c', wall:'#8d89ac', window:'#ffdb6a'
   }
 }
 
-function beach({sky,cloud,rect,oval,ridge,star}) {
-  const random = rng(87)
-  sky('#ff9d96','#ffce92','#fff4b6')
-  oval(22,28,10,10,'#fff9c7')
-  cloud(9,16,'#fff2d2','#ffddb6')
-  cloud(61,11,'#fff2d2','#ffddb6')
-  rect(0,37,96,20,'#48c6d3')
-  rect(0,37,96,4,'#369bba')
-  for(let i=0;i<65;i++) rect(random(96),37+random(17),random(6)+1,1,'#9debe1')
-  for(let i=0;i<24;i++) rect(16+random(14),37+random(10),random(5)+2,1,'#fff4b6')
-  ridge(x=>51+2*Math.sin(x/10),'#ffcf89','#fff8dc',3)
-  for(let i=0;i<72;i++) rect(random(96),54+random(12),random(3)+1,1,i%2?'#eba56d':'#ffecaf')
-  for(let i=0;i<31;i++) {
-    const x = 86 - Math.floor(i*i / 95)
-    rect(x, 53-i, 5, 1, '#94505a')
-    rect(x, 53-i, i%5===0 ? 1:3, 1, '#d07e4d')
-  }
-  for(const [length,dx,dy] of [[18,-1,.18],[21,1,.2],[15,-1,-.65],[14,1,-.7],[13,1,.8],[13,-1,.86]]) {
-    for(let i=0;i<length;i++) {
-      const x=79+dx*i, y=23+i*dy-5*Math.sin(Math.PI*i/length)
-      const size = i>length-4 ? 2 : 4
-      rect(x,y,1,size+(i%4===0?0:2),'#19806b')
-      rect(x,y,1,size-1,i%5===0?'#49a75e':'#92ce56')
-    }
-  }
-  oval(78,26,2,2,'#9f5346')
-  oval(82,27,2,2,'#793e40')
-  star(11,58,'#ff795d')
-  star(76,61,'#fff3dd')
-}
-
-export function landscape(canvas, pet) {
-  const base = document.createElement('canvas')
-  base.width=canvas.width
-  base.height=canvas.height
-  const p = painter(base)
-  if (pet==='penguin') glacier(p)
-  else if (pet==='corgi') beach(p)
-  else garden(p, pet==='rabbit')
-  const {ctx,rect,star} = painter(canvas)
-  return tick => {
-    ctx.drawImage(base,0,0)
-    if (pet==='penguin' || pet==='rabbit') {
-      const snowy = pet==='penguin'
-      for (let i=0;i<14;i++) {
-        const x = (i*37+5*Math.sin(tick/11+i)+96)%96
-        const y = (i*17+tick*(1+i%3)/4)%60
-        rect(x,y,snowy?1:2,1,snowy?'#fff':'#fff4f9')
-        if(!snowy) rect(x+1,y-1,1,1,'#ff8fb8')
+function skyLayer(w,h,mode,p,desktop) {
+  const sky = surface(w,h), rand=random(625), {shade,box,oval}=sky
+  shade(0,round(h*(desktop ? .90:.78)),p.sky)
+  if(mode==='night') {
+    for(let i=0;i<w*.65;i++) {
+      const x=rand(w), y=rand(h*.66)
+      if(desktop && y<h*.45 && (w<h || (x>w*.32 && x<w*.68))) continue
+      box(x,y,1,1,['#f2f4ff','#6a8ec1','#99c7f0'][rand(3)])
+      if(i%19===0) {
+        box(x-1,y,3,1,'#ffeac8')
+        box(x,y-1,1,3,'#fffbd9')
       }
-    } else if (pet==='corgi') {
-      for (let i=0;i<5;i++) rect((i*21+tick/2)%96,39+i*2,4,1,'#f1fffc')
-      for(let i=0;i<2;i++) {
-        const x = 105-(tick/2+12*i)%120, y=19+i*4+Math.sin(tick/12)
-        rect(x,y,1,1,'#88495c')
-        for (const dx of [-1,1]) rect(x+dx,y-(tick%10<5?1:0),1,1,'#88495c')
-      }
-    } else {
-      const x = 75+9*Math.sin(tick/17), y = 31+6*Math.cos(tick/9)
-      rect(x-1,y,3,2,'#6d4754')
-      rect(x,y,1,2,'#ffbe30')
-      rect(x-1,y-(tick%4<2?2:1),2,1,'#fff')
-      if(tick%42<7) star(20,35,'#fffaf0')
     }
+    const x=w*(desktop ? .95:.88), y=h*(desktop ? .08:.15)
+    oval(x,y,15,15,'#ecf6ff23')
+    oval(x,y,11,11,'#fcf7c4')
+    oval(x+3,y-4,9,9,'#182d5e')
+  } else if(mode==='sunset') {
+    oval(.5*w,.6*h,25,25,'#ffe59a55')
+    oval(.5*w,.6*h,18,18,'#fff8c3')
   }
+  return sky.canvas
 }
 
-// A flexible strip of meadow grows across the full width of the desktop.
-export function drawHills(canvas, night) {
-  const pixel = canvas.clientWidth < 600 ? 2 : 3
-  canvas.width = Math.ceil(canvas.clientWidth / pixel)
-  canvas.height = Math.ceil(canvas.clientHeight / pixel)
-  const {W,H,bush,rect,flower,ridge,cloud,star}=painter(canvas)
-  const random = rng(173)
-  const colors = night ? ['#29536a','#37718a','#6095aa'] : ['#479859','#76bb52','#a6d957']
-  const valley = x => 1 - Math.abs(2*x/W-1)**1.2
-  const roll = x => H*(.57+.33*valley(x)) + Math.sin(x/14)*1.6
-  if(night) {
-    for(let i=0;i<W/16;i++) star(random(W),random(H),'#f9de99')
+// Rounded, stepped masses, with a sunlit cap and a long flat underbelly.
+function clouds(w,h,p,near,desktop) {
+  const layer=surface(w+28,h), rand=random(near?267:39), {box,oval}=layer
+  const [base,mid,light,white,top] = p.cloud
+  function bank(center,baseline,size) {
+    const x=14+round(center*w), bottom=round(baseline*h), s=round(size*Math.min(w/520,h/282))
+    const puffs=[]
+    for(let i=-s*1.45;i<s*1.45;i+=Math.max(2,rand(6))) {
+      const peak = Math.exp(-Math.pow(i/s,2)*1.45)
+      const r = Math.max(3, round((.09+rand(13)/100+peak*.15)*s))
+      const lift = peak*s*.52 + sin(i/s*6)*peak*s*.1
+      puffs.push([x+round(i),bottom-round(lift)-rand(6),r])
+    }
+    for (const [dx,dy,c] of [[0,3,base],[1,1,mid],[3,-2,light],[4,-4,white],[5,-5,top]]) {
+      for(const [u,v,r] of puffs) {
+        const radius = Math.max(2,r - Math.max(0,dx-2))
+        const end=Math.min(bottom+dy, v+dy+radius)
+        const ry=round(radius*.95)
+        for(let i=-ry;i<=end-v-dy;i++) {
+          const width=round(radius*Math.sqrt(Math.max(0,1-i*i/(ry*ry+.1))))
+          box(u+dx-width,v+dy+i,width*2+1,1,c)
+        }
+      }
+    }
+    for(let i=0;i<s*1.3;i++) {
+      const u=rand(s*4)-s*2, y=rand(9)
+      box(x+u,bottom+y-4,rand(s*.46)+1,1,y>5?light:white)
+    }
+    for(let i=0;i<s/4;i++) {
+      const u=rand(s*2.6)-s*1.3, y=rand(s*.29)
+      oval(x+u,bottom-y,rand(5)+2,rand(2)+1,rand(2)?light:white)
+    }
+  }
+  if(desktop && near) {
+    bank(-.02,.72,66)
+    bank(.955,.7,49)
+    bank(.28,.765,32)
+    bank(.65,.815,28)
+  } else if(desktop) {
+    bank(.033,.38,17)
+    bank(.97,.27,23)
+    bank(.83,.57,18)
+    bank(.375,.785,20)
+  } else if(near) {
+    bank(-.028,.54,72)
+    bank(1.024,.49,86)
+    bank(.52,.67,37)
+    bank(.915,.615,50)
+    bank(.076,.653,40)
   } else {
-    for(const x of [W*.07,W*.31,W*.75,W*.95]) cloud(x, H*(.19+.3*valley(x)), '#fff', '#e1edf3')
+    bank(.095,.158,21)
+    bank(.559,.235,24)
+    bank(.77,.55,33)
+    bank(.41,.591,12)
+    bank(.71,.11,11)
+    bank(.951,.281,20)
+    for(let i=0;i<42;i++) {
+      const y=rand(h*.4)+h*.225
+      box(rand(w),y,rand(17)+3,1,'#ffffff26')
+    }
   }
-  ridge(x=>H*(.41+.49*valley(x))+3*Math.cos(x/20)+2*Math.sin(x/14),
-    night?'#344577':'#a6dcd4',night?'#47557a':'#c4e9de',2)
-  ridge(x=>roll(x)-3+2*Math.cos(x/9),night?'#2b5e7c':'#7fc687',night?'#436980':'#9cd988',2)
-  for(let i=0;i<W/5;i++) {
-    const x = i*5, r = 5+random(5)
-    if (valley(x)<.8) bush(x,roll(x)+random(4),r,colors)
+  return layer.canvas
+}
+
+function terrain(w,h,p,desktop) {
+  const land=surface(w,h), {box,oval,line,shade}=land, rand=random(3927)
+  const [deep,pine,leaf,green,grass,lime,sun,tip]=p.grass
+  const horizon=round((desktop ? .855:.735)*h), ridge=p.ridge
+  function hill(x) {
+    const u=x/w
+    return (desktop ? .823:.7)*h - (Math.pow(Math.abs(.46-u),1.75)*h*(desktop ? .35:.64)) + sin(x/33)*5+sin(x/19)*3
   }
-  ridge(roll,night?'#265265':'#9cd55f',night?'#639d9b':'#d1ef7b',2)
-  for(let x=0;x<W;x+=2+random(4)) {
-    const y=roll(x)+random(6)
-    rect(x,y,2,1,colors[1])
-    if(random(3)===0) flower(x,y-2,['#fff9e7','#ff9596','#ffe78f'][random(3)], colors[0])
+  for(let x=0;x<w;x++) {
+    const edge=hill(x)
+    const peak = edge-7+sin(x/5)*2+cos(x/12)*6+sin(x/2)*.7
+    box(x,peak,1,h,ridge[0])
+    if(cos(x/12)<-.36) box(x,peak,1,rand(4)+2,p.cloud[2])
+    box(x,edge+5+sin(x/20)*4+rand(2),1,h,ridge[1])
+    box(x,(desktop ? .845:.716)*h+sin(x/27+2)*5+rand(3)-Math.pow(Math.abs(.49-x/w),2)*h*(desktop ? .24:.47),1,h,ridge[2])
   }
-  rect(0,H-2,W,2,night?'#203649':'#e9f6d7')
+  shade(horizon,h,p.lake)
+  for(let i=0;i<w*.64;i++) box(rand(w),horizon+rand(h*.14),1+rand(13),1,i%8?'#ffffff47':p.glint)
+  const dune=x=>horizon + h*(.24-abs(.46-x/w)*.72)+cos(x/19)*1.6
+  for(let x=0;x<w;x++) {
+    const y=dune(x)
+    const coast=round(y+4+sin(x/25)*3)
+    if(coast<h) {
+      box(x,coast,1,h,ridge[3])
+      box(x,coast+3,1,5,ridge[4])
+    }
+  }
+  // Meadow slopes with channels of reflected water in the middle distance.
+  const slope=x=>round(h*(desktop ? .924-.044*cos((x/w)*2*PI):.842-.081*cos((x/w)*2*PI)) + 3*sin(x/21) + 2*cos(x/8))
+  for(let x=0;x<w;x++) {
+    const y=slope(x)
+    box(x,y-5-rand(5),1,h,ridge[4])
+    box(x,y-rand(4),1,h,ridge[5])
+    box(x,y,1,h,grass)
+    box(x,y,1,3,lime)
+    if(rand(2)) box(x,y+4+rand(5),rand(5)+1,1,leaf)
+  }
+  function fir(x,y,size,color) {
+    box(x,y-size,1,size,color)
+    for(let i=0;i<size-2;i++) {
+      const r=floor(i*.22+(i%4)*.35)
+      box(x-r,y-size+i,r*2+1,1,color)
+    }
+  }
+  for(let x=0;x<w;x+=rand(4)+3) {
+    if (x/w>.22 && x/w<.56) continue
+    fir(x,slope(x)+2,7+rand(15),rand(2)?pine:leaf)
+  }
+  function cottage(x,y,size) {
+    const {wall,roof,window}=p
+    box(x-size,y-size,2*size,size,wall)
+    box(x+2,y-size,size-2,size,p.cloud[1])
+    box(x-4,y-size-4,2,5,window)
+    for(let i=0;i<5;i++) box(x-size-i+3,y-size-4+i,size*2-6+2*i,1,roof)
+    box(x+2,y-3,2,3,window)
+    box(x-4,y-4,2,2,window)
+  }
+  const mx=round(w*(desktop ? .09:.109)), my=slope(mx)-15
+  cottage(mx+16,my+16,6)
+  cottage(mx-17,my+12,5)
+  // The sails are painted over this stone tower on each animation frame.
+  for(let i=0;i<19;i++) {
+    const r=4+floor(i/7)
+    box(mx-r,my-3+i,2*r+1,1,p.wall)
+    box(mx+r-2,my-3+i,3,1,p.cloud[1])
+  }
+  box(mx-1,my+10,3,6,p.window)
+  for(let i=0;i<6;i++) box(mx-i,my-7+i,2*i+1,1,p.roof)
+
+  // Layers of low shrubs outline the far edge of the field.
+  function bush(x,y,r) {
+    oval(x,y,r,r,pine)
+    oval(x-1,y-2,r-1,r-1,leaf)
+    for(let i=0;i<r*4;i++){
+      const dx=rand(r*2-2)-r+1
+      const dy=-round(Math.sqrt(r*r-dx*dx))
+      const a=rand(r*.85)
+      oval(x+dx,y+dy+a,rand(3)+1,rand(2)+1,a<2?lime:a<5?grass:green)
+    }
+  }
+  const field=x=>round(h*((desktop ? .943:.862)-.039*Math.pow(x/w*2-1,2)) + sin(x/33)*2)
+  for(let i=0;i<w;i+=rand(5)+4) {
+    if (i>w*.22 && i<w*.49) continue
+    const size=4+rand(5)+round((desktop?7:15)*Math.pow(abs(i/w*2-1),7))
+    bush(i,field(i)-rand(4),size)
+  }
+  for(let x=0;x<w;x++) {
+    const y=field(x)
+    box(x,y,1,h,grass)
+    box(x,y,1,3,lime)
+    box(x,y-1,1,rand(3)+1,sun)
+    if(rand(2)) box(x,y-2,1,2,lime)
+  }
+  for(let i=0;i<w*2.6;i++) {
+    const x=rand(w), y=field(x)+rand(h*.15)
+    const l=rand(7)+1
+    const color=[leaf,green,lime,grass,sun,lime][rand(6)]
+    box(x,y,l,1,color)
+    if(rand(2)) box(x+l,y-1,1,1,color)
+  }
+  function flower(x,y,size,color) {
+    const n=size, m=y+n*4
+    line(x,m,x,y,leaf,n)
+    box(x-2*n,y+n*2,2*n,n,pine)
+    box(x+n,y+n*2+1,2*n,n,green)
+    box(x-n,y,3*n,n,color)
+    box(x,y-n,n,3*n,color)
+    box(x,y,n,n,p.flowers[2])
+  }
+  for(let i=0;i<w*.14;i++) {
+    const x=rand(w)
+    flower(x,field(x)+rand(h*.13),1,p.flowers[rand(5)])
+  }
+  for(let x=0;x<w;x+=1) {
+    const y=h-1-Math.pow(abs(x/w*2-1),4)*h*(desktop ? .028:.054)-Math.sin(x/17)*2
+    box(x,y-rand(6),1,26,green)
+    box(x,y-rand(3),1,26,leaf)
+    if(rand(2)===0) {
+      line(x,y,x+2,y-2-rand(6),grass,1)
+      line(x,y+2,x-2,y-2,pine,1)
+    }
+    if(!rand(8)) flower(x,y-rand(8),rand(2)+1,p.flowers[rand(5)])
+  }
+  return {canvas:land.canvas,mx,my}
+}
+
+export function valley(canvas, mode, desktop=false) {
+  const w=canvas.width, h=canvas.height, ctx=canvas.getContext('2d')
+  const p={...palettes[mode]}
+  if(desktop && mode==='day') {
+    p.sky=['#b8dffb','#d1ecff','#e2f6ff','#f0faff','#fffce7']
+    p.cloud=['#c0e1f8','#c7e9ff','#dbf3ff','#f3fdff','#ffffff']
+  }
+  if(desktop && mode==='sunset') p.sky=['#ceaef4','#ffbfd6','#ffcfaf','#ffe2b2','#fffabe']
+  const sky=skyLayer(w,h,mode,p,desktop), back=clouds(w,h,p,false,desktop), front=clouds(w,h,p,true,desktop)
+  const {canvas:field,mx,my}=terrain(w,h,p,desktop)
+  function dot(x,y,c,width=1,height=1) {
+    ctx.fillStyle=c
+    ctx.fillRect(round(x),round(y),width,height)
+  }
+  return time => {
+    ctx.drawImage(sky,0,0)
+    ctx.drawImage(back,-14+round(10*sin(time*.094)),0)
+    ctx.drawImage(front,-14+round(6*sin(time*.125)),0)
+    ctx.drawImage(field,0,0)
+    for(let j=0;j<4;j++) {
+      const a=PI*(.24+j/2)+time*.43, dx=cos(a), dy=sin(a)
+      for(let i=0;i<14;i+=.5) {
+        dot(mx+i*dx,my+i*dy,p.window)
+        if(i>4) dot(mx+i*dx-dy,my+i*dy+dx,p.wall,2,2)
+      }
+    }
+    dot(mx-1,my-1,p.window,3,3)
+    for(let i=0;i<9;i++) {
+      const x=w*(.31+.016*i), y=h*((desktop ? .86:.745)+((i*13)%8)*.008)
+      if(sin(time*1.6+i*33)>.55) dot(x,y,p.glint,4,1)
+    }
+    for(let i=0;i<5;i++) {
+      const x=((time*4+w*.433+1000-8*i)%(w+36))-10
+      const y=h*(desktop ? .73:.188)+sin(time*.8+i)*2+abs(i-2)*3
+      for(let k=-2;k<=2;k++) dot(x+k,y-abs(k)*sin(time*4+i)*.72,p.ridge[3])
+    }
+    // Butterflies in the wildflowers become fireflies after dark.
+    for(let i=0;i<10;i++) {
+      const x=w*((i*37+5)%100)/100+sin(time*.62+i*7)*10
+      const y=h*((desktop ? .89:.82)+.04*sin(time*.44+i))+sin(time*3+i)*1.5
+      if (mode==='night') {
+        const r=1+round(1+cos(time*2+i))
+        dot(x-r,y-r,'#dfff8033',2*r+1,2*r+1)
+        dot(x,y,'#fffcb5')
+      } else {
+        const c=p.flowers[i%3], r=sin(time*8+i)>0 ? 2:1
+        dot(x-r,y-1,c,r,2)
+        dot(x+1,y-1,c,r,2)
+        dot(x,y,p.window,1,2)
+      }
+    }
+  }
 }

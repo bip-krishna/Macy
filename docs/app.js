@@ -1,13 +1,28 @@
-import {landscape, drawHills} from './scenes.js'
+import {landscape} from './windows.js'
+import {valley} from './scenes.js?v=2'
 
 const $ = query => document.querySelector(query)
 const all = query => Array.from(document.querySelectorAll(query))
 const stage = $('.stage')
-const windows = all('.window')
+const workspace = $('.workspace')
+const floating = $('.sandbox-pet')
+const sprout = $('#wanderer')
+const pet = $('.pet')
+const scenes = all('.window').map(el=>({
+  el, sprite:el.querySelector('.sprite'),
+  draw:landscape(el.querySelector('canvas'),el.dataset.window)
+}))
+const buddy = $('#buddy')
 const choices = all('[data-choice]')
 const actor = $('#actor')
+const canvas = $('#valley')
+const menu = $('.wallpapers')
+const modes = all('[data-mode]')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-const night = () => document.documentElement.classList.contains('night')
+const html = document.documentElement
+let mode='day', selected='kitten', paused=false
+const still = () => paused || reduce.matches
+
 const clock = new Intl.DateTimeFormat(undefined, {hour:'numeric',minute:'2-digit'})
 const setClock = () => { $('time').textContent = clock.format(new Date()) }
 setClock()
@@ -42,26 +57,16 @@ $('#sound').onclick = e => {
   toggle(e.currentTarget, on, on ? 'volume':'volume-3')
   chime(440)
 }
-$('#theme').onclick = e => {
-  const on = document.documentElement.classList.toggle('night')
-  toggle(e.currentTarget,on,on?'sun':'moon')
-  drawHills($('#hills'), on)
-  chime(on ? 330:660)
-}
 
 // Each mood matches one row in the app's exported sprite sheet.
 const happy=0, worried=1, sleepy=2, searching=3, cheering=4
-const scenes = windows.map((el, i) => ({
-  el, sprite:el.querySelector('.sprite'), draw:landscape(el.querySelector('canvas'),el.dataset.pet),
-  phase:i*1450, timer:null
-}))
-let scanMood=worried, celebration
-let desktopOn=true, demoOn=false
-let tick=0, timer
-function pose(sprite, mood, elapsed) {
+
+let scanMood=worried, celebration, greeting, drag
+let desktopOn=true, demoOn=false, paint, timer, elapsed=0, lastFrame
+function pose(sprite, mood, elapsed, animate=true) {
   // A single short frame is the blink in the two idle animations.
   let frame=0
-  if (!reduce.matches) {
+  if (animate && !still()) {
     if (mood === happy || mood === worried) {
       const time=elapsed % 7300
       frame=Math.floor((time+(time>=3400?500:0))/650)
@@ -70,24 +75,53 @@ function pose(sprite, mood, elapsed) {
   const pos = (frame/11*100)+'% '+(mood*25)+'%'
   if (sprite.style.backgroundPosition!==pos) sprite.style.backgroundPosition=pos
 }
+
+function resizeDesktop() {
+  // Bound the render size even on wide, high-density displays.
+  const pitch=Math.max(2,canvas.clientHeight/350,canvas.clientWidth/820)
+  canvas.width=Math.round(canvas.clientWidth/pitch)
+  canvas.height=Math.round(canvas.clientHeight/pitch)
+  paint=valley(canvas,mode,true)
+  paint(elapsed/1000)
+}
+function resizePreview() {
+  const backdrop=$('#backdrop')
+  backdrop.width=Math.max(150,Math.round(workspace.clientWidth/2))
+  backdrop.height=Math.max(200,Math.round(workspace.clientHeight/2))
+  valley(backdrop,mode)(6)
+}
 function draw() {
-  const now=performance.now()
   if(desktopOn) {
-    for (const {el, sprite, draw, phase} of scenes) {
-      draw(tick)
-      const mood = el.classList.contains('speaking') ? cheering :
-        el.classList.contains('dragging') ? searching : night() ? sleepy : happy
-      pose(sprite,mood,now+phase)
-    }
-    tick++
+    paint(elapsed/1000)
+    const mood=drag ? searching : pet.classList.contains('greet') ? cheering : mode==='night' ? sleepy : happy
+    pose(buddy,mood,elapsed)
+    scenes.forEach(({el,sprite,draw},index)=>{
+      draw(elapsed/100)
+      const resting=mode==='night'?sleepy:happy
+      pose(sprite,el.classList.contains('dragging')?searching:resting,elapsed+1520*(index+1))
+    })
   }
-  if(demoOn) pose(actor, scanMood, now)
+  if(demoOn) {
+    const moving=$('#animate-pet').checked
+    pose(actor, scanMood, elapsed, moving)
+    pose(sprout, scanMood, elapsed, moving)
+  }
 }
 function animate() {
   clearInterval(timer)
+  lastFrame=performance.now()
   draw()
-  if(!document.hidden && !reduce.matches && (desktopOn||demoOn)) timer=setInterval(draw,100)
+  if(!document.hidden && !still() && (desktopOn||demoOn)) {
+    timer=setInterval(()=>{
+      const now=performance.now()
+      elapsed+=now-lastFrame
+      lastFrame=now
+      draw()
+    },desktopOn?100:160)
+  }
 }
+resizeDesktop()
+new ResizeObserver(resizeDesktop).observe(canvas)
 const observer = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if(entry.target===stage) desktopOn=entry.isIntersecting
@@ -96,11 +130,62 @@ const observer = new IntersectionObserver(entries => {
   animate()
 })
 observer.observe(stage)
-observer.observe($('.panel'))
+observer.observe(workspace)
 document.addEventListener('visibilitychange',animate)
-reduce.addEventListener('change',animate)
-$('#theme').addEventListener('click',draw)
-animate()
+
+function setMotion() {
+  $('#motion').hidden=reduce.matches
+  html.classList.toggle('paused',paused)
+  toggle($('#motion'),paused,paused?'player-play':'player-pause')
+  $('#motion span').textContent=paused?'Resume motion':'Pause motion'
+  animate()
+}
+reduce.addEventListener('change',setMotion)
+$('#motion').onclick=()=>{paused=!paused;setMotion()}
+setMotion()
+
+function setMode(next) {
+  mode=next
+  const night=mode==='night'
+  html.classList.toggle('night',night)
+  html.dataset.time=mode
+  toggle($('#theme'),night,night?'sun':'moon')
+  for(const button of modes) button.setAttribute('aria-pressed',String(button.dataset.mode===mode))
+  $('#saved').textContent=''
+  resizeDesktop()
+  resizePreview()
+  draw()
+  chime(night?330:660)
+}
+$('#theme').onclick=()=>setMode(mode==='night'?'day':'night')
+for (const button of modes) button.onclick=()=>setMode(button.dataset.mode)
+document.addEventListener('pointerdown', e=>{if(!menu.contains(e.target)) menu.open=false})
+document.addEventListener('focusin', e=>{if(!menu.contains(e.target)) menu.open=false})
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && menu.open) {
+    menu.open=false
+    menu.querySelector('summary').focus()
+  }
+})
+
+// Render a separate 16:9 landscape, without the controls or any personal data.
+$('#save').onclick=()=>{
+  const small=document.createElement('canvas'), png=document.createElement('canvas')
+  small.width=640
+  small.height=360
+  valley(small,mode)(elapsed/1000)
+  png.width=2560
+  png.height=1440
+  const ctx=png.getContext('2d')
+  ctx.imageSmoothingEnabled=false
+  ctx.drawImage(small,0,0,png.width,png.height)
+  const file=document.createElement('a')
+  file.download='Macy-'+mode+'.png'
+  file.href=png.toDataURL('image/png')
+  file.click()
+  $('#saved').textContent='2560 × 1440 · PNG'
+  chime(880)
+}
 
 const greetings = {
   kitten:'Purrfect pick!',
@@ -108,80 +193,59 @@ const greetings = {
   corgi:'Ready to sniff!',
   penguin:'Ice to meet you!'
 }
-function choose(pet) {
-  for(const choice of choices) choice.setAttribute('aria-pressed',String(choice.dataset.choice===pet))
-  for(const {el, timer} of scenes) {
-    clearTimeout(timer)
-    el.classList.remove('speaking')
-    el.setAttribute('aria-pressed',String(el.dataset.pet===pet))
-  }
-  actor.className='sprite '+pet
-  const scene=scenes.find(item => item.el.dataset.pet===pet)
-  const bubble = scene.el.querySelector('.bubble')
-  bubble.textContent=greetings[pet]
-  const tooHigh = scene.el.getBoundingClientRect().top < $('header').offsetHeight+56
-  bubble.classList.toggle('below',tooHigh)
-  scene.el.classList.add('speaking')
-  $('#message').textContent='Selected '+pet+' for the sample scan.'
-  scene.timer=setTimeout(() => {scene.el.classList.remove('speaking');draw()},1900)
-  chime([530,660,440,590][scenes.indexOf(scene)])
+
+function greet(text) {
+  clearTimeout(greeting)
+  $('#greeting').textContent=text
+  pet.classList.add('greet')
+  chime({kitten:530,corgi:440,rabbit:660,penguin:590}[selected])
   draw()
+  greeting=setTimeout(()=>{pet.classList.remove('greet');draw()},1600)
+}
+function choose(kind) {
+  const slot=scenes.find(item=>item.el.dataset.window===kind)
+  if(slot) {
+    // Swap places so the selected pet moves into the computer.
+    const {el}=slot
+    el.classList.replace(kind,selected)
+    el.dataset.window=selected
+    el.querySelector('.filename').textContent=selected+'.pet'
+    el.setAttribute('aria-label','Choose '+selected+' for the demo')
+    slot.draw=landscape(el.querySelector('canvas'),selected)
+    if (!still()) el.querySelector('.scene').animate([{opacity:.4},{opacity:1}],{duration:220})
+  }
+  selected=kind
+  for(const button of choices) button.setAttribute('aria-pressed',String(button.dataset.choice===kind))
+  buddy.className=actor.className=sprout.className='sprite '+kind
+  $('.computer').dataset.pet=kind
+  pet.setAttribute('aria-label','Pet the '+kind)
+  $('#message').textContent='Selected '+kind+' for the sample scan.'
+  greet(kind[0].toUpperCase()+kind.slice(1))
 }
 for (const button of choices) button.onclick=()=>choose(button.dataset.choice)
 
-// Drag only within this desktop. A simple tap still picks the demo pet.
-const clamp=(v,min,max)=>Math.max(min, Math.min(max,v))
-function elevate(el) {
-  const rest=windows.filter(item=>item!==el).sort((a,b)=>Number(a.style.zIndex)-Number(b.style.zIndex))
-  rest.forEach((item,i)=>item.style.zIndex=String(i+3))
-  el.style.zIndex='7'
+// The pet stays within the glass and springs back when released.
+pet.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0) return
+  pet.setPointerCapture(e.pointerId)
+  drag={x:e.clientX, y:e.clientY, moved:false}
 }
-for (const el of windows) {
-  let drag, moved=false
-  el.onpointerdown = e => {
-    if(!e.isPrimary || e.button!==0) return
-    const r=el.getBoundingClientRect(), box=stage.getBoundingClientRect()
-    drag={x:e.clientX, y:e.clientY, left:r.left-box.left, top:r.top-box.top,
-      width:r.width, height:r.height, dx:parseFloat(el.style.getPropertyValue('--x'))||0,
-      dy:parseFloat(el.style.getPropertyValue('--y'))||0}
-    moved=false
-    el.setPointerCapture(e.pointerId)
-    elevate(el)
-  }
-  el.onpointermove = e => {
-    if(!drag || !el.hasPointerCapture(e.pointerId)) return
-    const dx=e.clientX-drag.x, dy=e.clientY-drag.y
-    if(!moved && Math.hypot(dx,dy)<5) return
-    moved=true
-    el.classList.add('dragging')
-    $('#restore').hidden=false
-    $('.hint').hidden=true
-    const x=clamp(dx,6-drag.left,stage.clientWidth-drag.width-6-drag.left)
-    const y=clamp(dy,6-drag.top,stage.clientHeight-drag.height-6-drag.top)
-    el.style.setProperty('--x',Math.round(drag.dx+x)+'px')
-    el.style.setProperty('--y',Math.round(drag.dy+y)+'px')
-  }
-  el.onlostpointercapture=el.onpointercancel=()=>{
-    drag=null
-    el.classList.remove('dragging')
-  }
-  el.onclick=e=>{
-    if (!moved || e.detail===0) {
-      elevate(el)
-      choose(el.dataset.pet)
-    }
-  }
+pet.onpointermove=e=>{
+  if(!drag || !pet.hasPointerCapture(e.pointerId)) return
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y
+  if(!drag.moved && Math.hypot(dx,dy)<4) return
+  drag.moved=true
+  const limit=pet.clientWidth*.36
+  pet.style.translate=Math.max(-limit,Math.min(limit,dx))+'px '+Math.max(-limit*.25,Math.min(limit*.25,dy))+'px'
 }
-function reset() {
-  for(const el of windows) {
-    for(const p of ['--x','--y','z-index']) el.style.removeProperty(p)
-  }
-  $('#restore').hidden=true
-  $('.hint').hidden=false
+pet.onlostpointercapture=pet.onpointercancel=()=>{
+  if(!drag) return
+  const from=pet.style.translate
+  pet.style.translate=''
+  if(from && !still()) pet.animate([{translate:from},{translate:'0 0'}],{duration:280,easing:'cubic-bezier(.2,1.48,.42,1)'})
+  drag=null
 }
-$('#restore').onclick=()=>{reset();chime(392)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()})
-new ResizeObserver(()=>{reset();drawHills($('#hills'),night())}).observe(stage)
+pet.onclick=()=>greet(greetings[selected])
 
 // These are invented example sizes. The site never asks for access to a disk.
 const samples=[
@@ -190,7 +254,10 @@ const samples=[
   ['Chrome cache','Guidance only','970 MB','Macy shows you where to review cached files in Chrome. It leaves site data and passwords alone.'],
   ['Xcode simulators','Protected','8.2 GB','Macy reports the size of your simulators and leaves them in place.']
 ]
+const threshold=$('#threshold'), automatic=$('#daily'), visible=$('#show-pet'), animated=$('#animate-pet')
+const idleMood=()=>18<Number(threshold.value) ? worried:happy
 const scan=$('#scan'), results=$('#samples')
+let scanJob
 scan.onclick=()=>{
   if(scan.disabled) return
   clearTimeout(celebration)
@@ -201,7 +268,7 @@ scan.onclick=()=>{
   results.innerHTML='<div class="greeting"><strong>Checking sample caches…</strong><div class="progress"></div></div>'
   chime(392)
   draw()
-  setTimeout(()=>{
+  scanJob=setTimeout(()=>{
     scanMood=cheering
     scan.disabled=false
     scan.querySelector('span').textContent='Scan again'
@@ -211,6 +278,136 @@ scan.onclick=()=>{
     $('#status').textContent='Sample scan complete. Select a row to see how Macy handles those files.'
     draw()
     chime(784)
-    celebration=setTimeout(()=>{scanMood=happy;draw()},2400)
-  },reduce.matches ? 0 : 1900)
+    celebration=setTimeout(()=>{scanMood=idleMood();draw()},2400)
+  },still() ? 0 : 1900)
 }
+
+const initial=results.innerHTML
+function configure() {
+  floating.hidden=!visible.checked
+  $('#home').disabled=!visible.checked
+  $('#schedule').textContent=automatic.checked
+    ? 'Macy checks free space every 30 minutes and scans caches daily while running.'
+    : 'Macy still checks free space every 30 minutes. Start a cache scan whenever you like.'
+  const low=idleMood()===worried
+  $('.visual').classList.toggle('roomy',!low)
+  if($('#verdict')) $('#verdict').textContent=low?'Running low on space':'Plenty of room'
+  if(!scan.disabled) {
+    clearTimeout(celebration)
+    scanMood=idleMood()
+  }
+  draw()
+}
+for(const control of [threshold,automatic,visible,animated]) control.onchange=configure
+
+// One drag implementation for the home desktop, the two preview panels and pet.
+const clamp=(value,min,max)=>Math.max(min,Math.min(max,value))
+function move(el,dx,dy,bounds) {
+  const r=el.getBoundingClientRect(), area=bounds.getBoundingClientRect()
+  const x=clamp(dx,area.left-r.left,area.right-r.right)
+  const y=clamp(dy,area.top-r.top,area.bottom-r.bottom)
+  const offset=name=>parseFloat(el.style.getPropertyValue(name))||0
+  el.style.setProperty('--x',(offset('--x')+x)+'px')
+  el.style.setProperty('--y',(offset('--y')+y)+'px')
+}
+function movable(el,handle,bounds,click) {
+  let start, moved=false
+  handle.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0 || (el.matches('.panel') && matchMedia('(max-width:787px)').matches)) return
+    start={x:e.clientX,y:e.clientY}
+    moved=false
+    handle.setPointerCapture(e.pointerId)
+    if(el!==floating){
+      const others=Array.from(bounds.children).filter(item=>item.matches('.panel,.movable') && item!==el)
+      others.sort((a,b)=>Number(a.style.zIndex)-Number(b.style.zIndex))
+      others.forEach((item,i)=>item.style.zIndex=String(i+3))
+      el.style.zIndex=String(3+others.length)
+    }
+  }
+  handle.onpointermove=e=>{
+    if(!start || !handle.hasPointerCapture(e.pointerId)) return
+    const dx=e.clientX-start.x, dy=e.clientY-start.y
+    if(!moved && Math.hypot(dx,dy)<5) return
+    moved=true
+    el.classList.add('dragging')
+    if(bounds===stage) {
+      $('#restore').hidden=false
+      $('.hint').hidden=true
+    } else if(el===floating) {
+      el.classList.add('moved')
+    }
+    move(el,dx,dy,bounds)
+    start={x:e.clientX,y:e.clientY}
+  }
+  handle.onlostpointercapture=handle.onpointercancel=()=>{
+    start=null
+    el.classList.remove('dragging')
+  }
+  if(click) handle.onclick=e=>{if(!moved || e.detail===0)click()}
+}
+for(const {el} of scenes) movable(el,el,stage,()=>choose(el.dataset.window))
+movable($('.computer'),$('.case'),stage)
+for(const panel of all('.workspace .panel')) movable(panel,panel.querySelector('.titlebar'),workspace)
+const mover=floating.querySelector('button')
+movable(floating,mover,workspace,()=>{
+  if(!scan.disabled) {
+    clearTimeout(celebration)
+    scanMood=cheering
+    draw()
+    chime()
+    celebration=setTimeout(()=>{scanMood=idleMood();draw()},1300)
+  }
+})
+function resetPosition(el) {
+  for(const p of ['--x','--y','z-index']) el.style.removeProperty(p)
+  el.classList.remove('moved')
+}
+mover.onkeydown=e=>{
+  if(e.key==='Home') {
+    e.preventDefault()
+    resetPosition(floating)
+    return
+  }
+  const step={ArrowUp:[0,-14],ArrowRight:[14,0],ArrowDown:[0,14],ArrowLeft:[-14,0]}[e.key]
+  if(!step) return
+  e.preventDefault()
+  floating.classList.add('moved')
+  move(floating,...step,workspace)
+}
+function arrange() {
+  all('.movable').forEach(resetPosition)
+  $('#restore').hidden=true
+  $('.hint').hidden=false
+}
+function arrangeDemo() {
+  resetPosition(floating)
+  all('.workspace .panel').forEach(resetPosition)
+}
+$('#arrange').onclick=$('#restore').onclick=()=>{arrange();menu.open=false;chime(392)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')arrange()})
+new ResizeObserver(arrange).observe(stage)
+let previewWidth
+new ResizeObserver(()=>{
+  // Opening a result can change the height. Preserve the visitor's layout.
+  if(previewWidth!==workspace.clientWidth) {
+    arrangeDemo()
+    previewWidth=workspace.clientWidth
+  } else {
+    for(const item of all('.workspace .panel, .sandbox-pet:not([hidden])')) move(item,0,0,workspace)
+  }
+  resizePreview()
+}).observe(workspace)
+$('#home').onclick=()=>resetPosition(floating)
+$('#restart').onclick=()=>{
+  visible.checked=animated.checked=automatic.checked=true
+  threshold.value='20'
+  choose('kitten')
+  clearTimeout(scanJob)
+  scan.disabled=false
+  scan.querySelector('span').textContent='Run sample scan'
+  results.innerHTML=initial
+  $('#status').textContent='Preview reset'
+  configure()
+  arrangeDemo()
+}
+configure()

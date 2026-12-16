@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 212" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="cream" x2="0" y2="1">
+      <stop stop-color="#fff8dc"/><stop offset="1" stop-color="#f4e4c7"/>
+    </linearGradient>
+    <linearGradient id="side" x2="0" y2="1">
+      <stop stop-color="#cebca8"/><stop offset="1" stop-color="#978c8f"/>
+    </linearGradient>
+    <pattern id="vents" width="5" height="20" patternUnits="userSpaceOnUse">
+      <path fill="#fff4d3" d="M2 0h3v19H2z"/><path fill="#4b4859" d="M1 0h3v18H1z"/>
+      <path fill="#877c80" d="M3 2h1v16H3z"/>
+    </pattern>
+  </defs>
+  <!-- Weighted plinth and rubber feet -->
+  <path fill="#172a45" d="M23 140h152v30h-5v10h-5v4H33v-4h-5v-10h-5z"/>
+  <path fill="#867888" d="M26 158h146v10h-5v9H31v-9h-5z"/>
+  <path fill="#c7b5a7" d="M31 164h130v9H31z"/>
+  <!-- Recessed back and case -->
+  <path fill="#182d44" d="M25 3h146v2h6v3h3v4h3v143h-3v5h-4v3H21v-3h-4v-4h-3V14h2V9h4V6h5z"/>
+  <path fill="url(#side)" d="M25 7h149v3h3v5h3v137h-3v4h-4v3H25z"/>
+  <path fill="#8e8190" d="M172 18h3v130h-3zM177 97h3v55h-3z"/>
+  <path fill="#f7efde" d="M25 6h145v2h5v4H25z"/>
+  <path fill="#ddd0b9" d="M24 7h143v3h4v4h2v137h-2v4h-4v4H23v-3h-4v-4h-2V14h3v-4h4z"/>
+  <path fill="url(#cream)" d="M24 7h139v3h4v4h2v134h-2v5h-5v2H23v-2h-4v-5h-2V14h3v-4h4z"/>
+  <path fill="#fffff6" d="M23 7h139v3H26v2h-4v5h-2v130h-3V14h3v-4h3z"/>
+  <path fill="#e4d5ba" d="M162 12h5v4h2v133h-3V19h-2v-4h-2z"/>
+  <path fill="#bdaea2" d="M17 144h3v5h4v3h138v-2h4v-4h3V38h2v113h-2v4h-4v3H23v-2h-4v-4h-2z"/>
+  <path fill="#746c7a" d="M23 158h142v2H23zm146-7h3v4h-3z"/>
+  <!-- Bevel surrounding the glass -->
+  <path fill="#ffffec" d="M34 20h119v3h5v4h3v78h-3v5h-6v3H34v-3h-5v-4h-3V27h3v-4h5z"/>
+  <path fill="#d2c3af" d="M34 18h119v3h5v4h3v78h-3v5h-6v3H34v-3h-5v-4h-3V25h3v-4h5z"/>
+  <path fill="#94878c" d="M34 18h119v3h5v4h-7v2H36v73h-5v4h-2V99h-3V25h3v-4h5z"/>
+  <path fill="#696273" d="M34 21h119v3h-5v4H37v6h-5v-8h-1v-3h3z"/>
+  <path fill="#22334a" d="M41 23h105v2h6v4h3v4h2v63h-2v5h-4v3h-5v2H41v-2h-5v-3h-4v-5h-2V33h2v-4h3v-4h6z"/>
+  <path fill="#145566" d="M42 26h103v2h5v3h3v5h1v59h-2v4h-4v3H39v-3h-4v-4h-2V34h2v-3h2v-3h5z"/>
+  <!-- Drive slot, eject indicator and power light -->
+  <path fill="#fff8df" d="M91 126h65v8H91z"/>
+  <path fill="#a79692" d="M91 124h65v8H91z"/>
+  <path fill="#182d44" d="M93 125h61v5H93z"/>
+  <path fill="#554f5d" d="M95 128h57v2H95z"/>
+  <path fill="#b5a797" d="M147 136h8v3h-8z"/>
+  <path fill="#fcf6e0" d="M147 138h8v2h-8z"/>
+  <path fill="#252f48" d="M78 125h8v6h-8z"/>
+  <path fill="#57e884" d="M80 126h4v3h-4z"/>
+  <path fill="#a29895" d="M28 118h22v23H28z"/>
+  <path fill="#fffbec" d="M29 119h20v21H29z"/>
+  <path fill="url(#vents)" d="M55 122h14v17H55z"/>
+  <path fill="#e9d6b6" d="M23 116h133v1H23z"/>
+  <path fill="#fff9eb" d="M23 117h133v1H23z"/>
+  <!-- Four-key detachable keyboard -->
+  <path fill="#192d47" d="M26 164h140v3h4v4h2v5h2v6h2v6h2v6h2v10h-3v3H15v-3h-3v-10h2v-6h2v-6h2v-6h2v-5h2v-4h4z"/>
+  <path fill="#9f94a0" d="M15 192h162v10h-3v2H18v-2h-3z"/>
+  <path fill="#d0bfae" d="M26 167h140v3h2v5h2v6h2v6h2v6h3v5H15v-5h3v-6h2v-6h2v-6h2v-5h2z"/>
+  <path fill="#f6e8ce" d="M27 167h136v3h3v6h2v7h2v5h2v5h2v3H18v-4h2v-5h2v-6h2v-6h2v-5h1z"/>
+  <path fill="#fffdf4" d="M18 194h155v2H18zM27 167h136v2H27z"/>
+  <path fill="#8b7c7e" d="M29 171h134v20H29z"/>
+</svg>
