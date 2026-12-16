@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to Check Mac Storage and Review Caches with Macy</title>
+  <meta name="description" content="Check free space on your Mac, understand System Data, and see which npm and Homebrew downloads Macy can move to Trash without touching your projects.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://krizn.me/Macy/mac-storage.html">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Macy">
+  <meta property="og:url" content="https://krizn.me/Macy/mac-storage.html">
+  <meta property="og:title" content="How to Check Mac Storage and Review Caches with Macy">
+  <meta property="og:description" content="Check free space on your Mac, understand System Data, and see which npm and Homebrew downloads Macy can move to Trash without touching your projects.">
+  <meta property="og:image" content="https://krizn.me/Macy/macy-moods.png">
+  <meta property="og:image:width" content="1336">
+  <meta property="og:image:height" content="592">
+  <meta property="og:image:alt" content="Macy’s kitten shows five moods, including low space and scanning">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Check Mac Storage and Review Caches with Macy">
+  <meta name="twitter:description" content="Check free space on your Mac, understand System Data, and see which npm and Homebrew downloads Macy can move to Trash without touching your projects.">
+  <meta name="twitter:image" content="https://krizn.me/Macy/macy-moods.png">
+  <meta name="twitter:image:alt" content="Macy’s kitten shows five moods, including low space and scanning">
+  <meta name="theme-color" content="#f9f8f4">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/macy.png">
+  <link rel="apple-touch-icon" href="assets/macy.png">
+  <link rel="preload" as="font" href="assets/fredoka-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="storage.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to check Mac storage and review caches with Macy",
+    "description": "Check free space on your Mac, understand System Data, and see which npm and Homebrew downloads Macy can move to Trash without touching your projects.",
+    "url": "https://krizn.me/Macy/mac-storage.html",
+    "image": "https://krizn.me/Macy/macy-moods.png",
+    "about": {"@id": "https://krizn.me/Macy/#app"},
+    "inLanguage": "en"
+  }
+  </script>
+</head>
+<body id="top" class="storage">
+  <header>
+    <nav aria-label="Main">
+      <a class="brand" href="./"><svg class="icon" aria-hidden="true"><use href="assets/field.svg#paw"/></svg>Macy</a>
+      <a href="./#demo">Demo</a>
+      <a href="./#install">Install</a>
+      <a href="./#faq">FAQ</a>
+    </nav>
+  </header>
+  <main>
+    <article>
+      <div class="titlebar"><span class="ridges" aria-hidden="true"></span>Storage Guide.txt</div>
+      <div class="sheet">
+        <h1>How to check Mac storage and review caches with Macy</h1>
+        <p>When your desktop pet looks worried, click it or the paw in the menu bar. The number to check first is <strong>free space</strong>. Macy starts looking worried when your Mac has less than 20 GB left.</p>
+        <figure>
+          <img src="macy-moods.png" width="1336" height="592" alt="Macy’s kitten smiles, looks worried, scans with a magnifying glass, sleeps and celebrates.">
+          <figcaption aria-hidden="true"><span>Happy</span><span>Low space</span><span>Scanning</span><span>Sleepy</span><span>Excited</span></figcaption>
+        </figure>
+        <p>Want an earlier warning before a big build? Click the gear on Macy’s dashboard and set <strong>Look worried below</strong> to 30 or 50 GB. Macy checks free space about every 30 minutes while it’s running. To refresh folder sizes, choose <strong>Scan now</strong> for your first scan or <strong>Scan again</strong> after that.</p>
+
+        <h2>Why is System Data so much bigger?</h2>
+        <p>Open <strong>System Settings → General → Storage</strong> to see the breakdown for your whole Mac. As <a href="https://support.apple.com/en-us/102624">Apple explains</a>, System Data groups files that don’t fit into the other categories. Only some of those files are caches.</p>
+        <p>Macy measures specific folders in your home directory. Say macOS shows 60 GB of System Data and Macy flags 2 GB of old downloads. Start by reviewing those 2 GB. You can’t subtract that figure from System Data because macOS may count some of the downloads in another category.</p>
+        <p>A <strong>≥</strong> next to a size means Macy could only read part of that folder. <strong>Unavailable</strong> means it couldn’t get a size. Neither tells you the folder is empty.</p>
+
+        <h2>What can I move to Trash?</h2>
+        <p>In Macy 1.0.0, a scan only measures files. Finish any package installs before you review the results. Keep downloads you’ll need for offline work, especially if an older package might be hard to find again.</p>
+        <dl>
+          <dt>Quick cleanup · npm</dt>
+          <dd>Open the row to see the batch. Macy lists files unchanged for at least 30 days that have no entry in the checked npm cache index. A project lockfile can still refer to a file in that batch. If you need any of them, skip the batch.</dd>
+          <dt>Review first · Homebrew</dt>
+          <dd>Select individual bottle archives that have been unchanged for at least 30 days. These are downloads. Your installed tools stay in place, but a future install may need to download the archive again.</dd>
+          <dt>Chrome and pip</dt>
+          <dd>Macy estimates the size of these caches and shows instructions. You control cleanup in the original app or tool. For Chrome, choose only <strong>Cached images and files</strong> if you want to keep cookies, history and saved passwords.</dd>
+          <dt>Protected files</dt>
+          <dd>Macy can show how much space Xcode build data and simulator devices use. They stay in place, as do your projects. Measuring Docker’s disk image is optional.</dd>
+        </dl>
+
+        <h2>Why hasn’t free space changed?</h2>
+        <p>Macy waits for confirmation before it moves anything. Files in Trash still take up space. Check the Macy folder in Trash and make sure you can work without those downloads before permanently removing that folder. Macy never empties Trash for you.</p>
+        <p>Scan again and compare the free space reading. Files can share storage on a Mac, so the change may be smaller than the total you reviewed.</p>
+
+        <aside>
+          <svg class="section-icon" aria-hidden="true"><use href="assets/field.svg#drive"/></svg>
+          <p><a href="./#demo">Try a scan with sample files</a> or <a href="./#install">install Macy</a> on an Apple silicon Mac running macOS 14 or later.</p>
+        </aside>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <a href="./"><svg class="icon" aria-hidden="true"><use href="assets/field.svg#paw"/></svg> Macy for Mac</a>
+    <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up"/></svg></a>
+  </footer>
+</body>
+</html>

@@ -78,6 +78,7 @@ canvas,.sprite,.case,.cable,.badge,.brand svg,.section-icon,.folder {image-rende
   position:absolute;top:41.5%;left:50%;transform:translate(-50%,-50%);
   text-align:center;width:max-content;z-index:1;
 }
+.intro h1 {text-transform:lowercase}
 h1 {
   font:666 clamp(94px,min(12cqw,20cqh),200px)/.98 Fredoka,sans-serif;
   display:inline-block;letter-spacing:-.018em;position:relative;padding:0 .03em .11em 0;
@@ -428,6 +429,12 @@ h2 {font-size:clamp(44px,4.7vw,72px);line-height:1;letter-spacing:-.021em;text-w
 .questions {margin:auto;max-width:794px;padding:100px 32px 126px}
 .questions h2 {margin-bottom:44px;text-align:center}
 .questions details {border-bottom:1px solid var(--line)}
+.storage-link {
+  display:flex;align-items:center;gap:10px;width:fit-content;margin:32px auto 0;
+  font-size:17px;font-weight:700;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:4px;
+}
+.storage-link .icon {width:32px;height:32px}
+.storage-link:hover {color:var(--accent)}
 summary {list-style:none;cursor:pointer;display:flex;align-items:center;letter-spacing:-.025em;line-height:1.4;gap:9px}
 summary::-webkit-details-marker {display:none}
 summary::after {content:"+";margin-left:auto;font:500 25px/1 "DM Sans",sans-serif;transition:transform .18s var(--ease)}

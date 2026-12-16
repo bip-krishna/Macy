@@ -3,15 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Macy — A little desktop pet for your Mac’s storage</title>
-  <meta name="description" content="Meet Macy, a free desktop pet for macOS. Choose a kitten, corgi, rabbit or penguin to watch free space and help you review developer caches.">
-  <meta property="og:title" content="Macy — A desktop pet for your Mac">
-  <meta property="og:description" content="Pick a pet and try a storage scan with sample files. Free for Apple silicon Macs.">
-  <meta property="og:image" content="https://raw.githubusercontent.com/bip-krishna/Macy/main/docs/macy-pets.png">
+  <title>Macy — Free Desktop Pet and Storage Monitor for Mac</title>
+  <meta name="description" content="Macy is a free Mac desktop pet that watches disk space and helps you review caches. Pick a kitten, corgi, rabbit or penguin for your Apple silicon Mac.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://krizn.me/Macy/">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Macy">
+  <meta property="og:url" content="https://krizn.me/Macy/">
+  <meta property="og:title" content="Macy — Free Desktop Pet and Storage Monitor for Mac">
+  <meta property="og:description" content="Macy is a free Mac desktop pet that watches disk space and helps you review caches. Pick a kitten, corgi, rabbit or penguin for your Apple silicon Mac.">
+  <meta property="og:image" content="https://krizn.me/Macy/macy-pets.png">
+  <meta property="og:image:width" content="1264">
+  <meta property="og:image:height" content="370">
+  <meta property="og:image:alt" content="Macy’s four pixel pets — a kitten, corgi, rabbit and penguin">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Macy — Free Desktop Pet and Storage Monitor for Mac">
+  <meta name="twitter:description" content="Macy is a free Mac desktop pet that watches disk space and helps you review caches. Pick a kitten, corgi, rabbit or penguin for your Apple silicon Mac.">
+  <meta name="twitter:image" content="https://krizn.me/Macy/macy-pets.png">
+  <meta name="twitter:image:alt" content="Macy’s four pixel pets — a kitten, corgi, rabbit and penguin">
   <meta name="theme-color" content="#f9f8f4">
-  <link rel="icon" href="assets/macy.png">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/macy.png">
+  <link rel="apple-touch-icon" href="assets/macy.png">
   <link rel="preload" as="font" href="assets/fredoka-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://krizn.me/Macy/#app",
+    "name": "Macy",
+    "alternateName": "Macy for Mac",
+    "url": "https://krizn.me/Macy/",
+    "description": "Macy is a free Mac desktop pet that watches disk space and helps you review caches. Pick a kitten, corgi, rabbit or penguin for your Apple silicon Mac.",
+    "image": "https://krizn.me/Macy/macy-pets.png",
+    "thumbnailUrl": "https://krizn.me/Macy/assets/macy.png",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "macOS 14 or later",
+    "processorRequirements": "Apple silicon (arm64)",
+    "softwareVersion": "1.0.0",
+    "releaseNotes": "https://github.com/bip-krishna/Macy/releases/tag/v1.0.0",
+    "downloadUrl": "https://github.com/bip-krishna/Macy/releases/download/v1.0.0/Macy-1.0.0-arm64.dmg",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD",
+      "url": "https://krizn.me/Macy/#download"
+    },
+    "sameAs": "https://github.com/bip-krishna/Macy"
+  }
+  </script>
   <link rel="stylesheet" href="reader.css">
   <noscript><style>.tools,.wallpapers,.try,.keys,.window,.hint,.demo,.shortcut.saver,nav a[href="#demo"]{display:none}.desktop .computer{pointer-events:none}</style></noscript>
   <script type="module" src="app.js?v=4"></script>
@@ -52,7 +94,7 @@
       <canvas id="valley" aria-hidden="true"></canvas>
       <div class="stage">
         <div class="intro">
-          <h1>macy
+          <h1>Macy
             <svg class="sprout" aria-hidden="true" viewBox="0 0 19 12" shape-rendering="crispEdges">
               <path fill="#142c49" d="M1 2h5v1h2v2h2V3h1V2h1V1h6v5h-1v1h-2v1h-4v4H8V9H5V8H3V7H2V6H1Z"/>
               <path fill="#58c58b" d="M2 3h4v1h1v1h1v3H5V7H4V6H3V5H2Zm8 4h1V4h1V3h1V2h4v3h-1v1h-2v1h-4Z"/>
@@ -116,7 +158,7 @@
     <section id="demo" class="demo" aria-labelledby="demo-title">
       <h2 id="demo-title">Make Macy yours.</h2>
       <p>Pick a pet, drag it around and try a scan. This preview uses sample data.</p>
-      <div class="playground">
+      <div class="playground" data-nosnippet>
         <div class="titlebar">
           <span class="lights" aria-hidden="true"></span>
           Macy · Demo
@@ -221,6 +263,10 @@
         <svg class="section-icon" aria-hidden="true"><use href="assets/field.svg#booklet"/></svg>
         <h2>Curious?</h2>
         <details>
+          <summary>How does Macy monitor my Mac’s storage?</summary>
+          <p>While Macy runs, your desktop pet checks free disk space about every 30 minutes. If space drops below 20 GB, your pet looks worried. You can change that limit in Preferences. Click your pet or the menu bar paw to see what’s taking up space.</p>
+        </details>
+        <details>
           <summary>Will Macy delete anything on its own?</summary>
           <p>No. Scans only measure files. Macy can move older, unindexed npm cache files and selected Homebrew downloads to Trash after you confirm. Keep downloads you need for offline installs. Macy never empties Trash.</p>
         </details>
@@ -230,7 +276,7 @@
         </details>
         <details>
           <summary>Why does System Data show a different size?</summary>
-          <p>macOS includes many things in System Data, like snapshots and files shared between apps. Macy checks specific folders and shows free space separately. Items in Trash still occupy space.</p>
+          <p>System Data groups files that macOS can’t fit into a more specific category. Macy measures selected folders and shows free disk space separately. Items in Trash still occupy space.</p>
         </details>
         <details>
           <summary>Does my data leave my Mac?</summary>
@@ -240,11 +286,15 @@
           <summary>How do I change pets or turn off animations?</summary>
           <p>Right-click your desktop pet and select <strong>Choose pet</strong>, or open <strong>Pets</strong> on the dashboard. You can turn off animations in Preferences. Macy also respects Reduce Motion.</p>
         </details>
+        <a class="storage-link" href="mac-storage.html">
+          <svg class="icon" aria-hidden="true"><use href="assets/field.svg#drive"/></svg>
+          Read Macy’s Mac storage guide
+        </a>
       </div>
     </section>
   </main>
   <dialog id="guide-mac" aria-label="Macy installation guide">
-    <div class="machine">
+    <div class="machine" data-nosnippet>
       <div class="monitor">
         <div class="mac-screen">
           <div class="classic">
