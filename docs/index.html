@@ -54,9 +54,9 @@
     "sameAs": "https://github.com/bip-krishna/Macy"
   }
   </script>
-  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="reader.css?v=2">
   <noscript><style>.tools,.wallpapers,.try,.keys,.window,.hint,.demo,.shortcut.saver,nav a[href="#demo"]{display:none}.desktop .computer{pointer-events:none}</style></noscript>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 </head>
 <body id="top">
   <a class="skip" href="#download">Skip to download</a>
@@ -307,6 +307,7 @@
                 <div class="finder-menu">
                   <button data-page="install">Open Read Me</button>
                   <button data-page="disk">Open Macy disk</button>
+                  <button data-action="extras">Open Macy Extras</button>
                   <a href="#download" data-download>Download DMG…</a>
                   <button data-action="hide">Close window</button>
                   <button data-action="exit">Exit Mac</button>
@@ -337,6 +338,9 @@
                 <button data-page="disk"><svg aria-hidden="true"><use href="assets/field.svg#drive"/></svg><span>Macy HD</span></button>
                 <button data-page="install"><i class="page-icon" aria-hidden="true"></i><span>Read Me</span></button>
                 <button data-page="launch"><svg aria-hidden="true"><use href="assets/field.svg#booklet"/></svg><span>First launch</span></button>
+                <button data-action="extras" title="Boot Mac OS 8 with the extras disk">
+                  <svg aria-hidden="true"><use href="assets/field.svg#disk"/></svg><span>Macy Extras</span>
+                </button>
               </div>
               <button class="finder-pet" data-page="about" title="About Macy" aria-label="Meet your pet"><span class="sprite kitten"></span></button>
               <section class="document" aria-labelledby="document-name">
@@ -390,7 +394,8 @@
           <div class="emulation" hidden>
             <div class="boot-message" role="status"></div>
             <div class="guest"></div>
-            <p>In <b>Macy Guide</b>, double-click <b>Read Me</b> or select it and choose <b>File → Open</b>.</p>
+            <p data-guest="guide">In <b>Macy Guide</b>, double-click <b>Read Me</b> or select it and choose <b>File → Open</b>.</p>
+            <p data-guest="extras" hidden>Double-click <b>home.htm</b> on <b>Macy Extras</b>. Netscape may show its original license. Find <b>Calculator</b> and <b>Stickies</b> in the Apple menu. <a href="extras/home.htm" target="_blank" rel="noopener">Read the homepage in a new tab ↗</a></p>
           </div>
         </div>
       </div>

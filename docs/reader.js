@@ -1,11 +1,12 @@
 import {valley} from './scenes.js?v=2'
 
-// The guide works offline once the site is loaded. Booting the optional guest
-// is the only action which loads Infinite Mac or the small HFS text disk.
 const origin='https://infinitemac.org'
-// The emulator needs a stable Content-Length and range requests. Pin the
-// generated guide to its release commit, independent of later site changes.
-const disk='https://raw.githubusercontent.com/bip-krishna/Macy/6be59d1f656c8afca1f67a4554355442ac1dc3c5/docs/assets/Macy-Guide.dsk'
+// Infinite Mac mounts remote disks by byte range. Pin the two original Macy
+// disk images so a deploy cannot replace bytes midway through a guest session.
+const macDisks={
+  guide:'https://raw.githubusercontent.com/bip-krishna/Macy/6be59d1f656c8afca1f67a4554355442ac1dc3c5/docs/assets/Macy-Guide.dsk',
+  extras:'https://raw.githubusercontent.com/bip-krishna/Macy/77f3e328da4c1514601a19aae5c637acb03c51b9/docs/assets/Macy-Extras.dsk'
+}
 
 export function setupReader({movable,resetPosition,still,chime,animate,pet,wallpaper}) {
   const shortcut=document.querySelector('.manual')
@@ -16,7 +17,9 @@ export function setupReader({movable,resetPosition,still,chime,animate,pet,wallp
   const menus=Array.from(reader.querySelectorAll('.finder-bar details'))
   const pages={install:'Read Me.txt',launch:'First launch',disk:'Macy HD',about:'About Macy'}
   const guest=$('.guest'), boot=$('#boot'), message=$('.boot-message')
-  let opening, closing=false, frame, startupTimer
+  const guideCaption=$('[data-guest=guide]'), extrasCaption=$('[data-guest=extras]')
+  const extrasFloppy=$('.finder-icons [data-action=extras]')
+  let opening, closing=false, frame, startupTimer, guestLauncher
 
   // Reuse the release links, instructions, and safety notes from the inline guide.
   const source=document.querySelector('#install')
@@ -94,30 +97,34 @@ export function setupReader({movable,resetPosition,still,chime,animate,pet,wallp
       boot.title='Start Mac OS 8 via Infinite Mac'
       $('#boot span').textContent='Boot Mac OS 8'
       $('#boot small').textContent='via Infinite Mac'
+      if(reader.open) guestLauncher?.focus({preventScroll:true})
+      guestLauncher=null
     }
   }
-  function bootGuest() {
-    if(!$('.emulation').hidden) {
-      stopGuest()
-      return
-    }
+  function bootGuest(mode, launcher) {
+    const extras=mode==='extras'
+    guestLauncher=launcher
     $('.classic').hidden=true
     $('.emulation').hidden=false
-    boot.title='Stop Mac OS 8 and return to the installation guide'
-    $('#boot span').textContent='Back to guide'
+    guideCaption.hidden=extras
+    extrasCaption.hidden=!extras
+    boot.title='Stop Mac OS 8 and return to the desktop'
+    $('#boot span').textContent='Back to desktop'
     $('#boot small').textContent='Stop Mac OS 8'
-    message.textContent='Starting Infinite Mac…'
+    boot.focus({preventScroll:true})
+    message.textContent=extras?'Starting Mac OS 8 with Macy Extras…':'Starting Infinite Mac…'
     frame=document.createElement('iframe')
-    frame.title='Mac OS 8 with the Macy Guide disk'
+    frame.title=extras?'Mac OS 8 with Macy Extras and Infinite HD':'Mac OS 8 with the Macy Guide disk'
     frame.referrerPolicy='no-referrer'
     frame.width=Math.max(640,guest.clientWidth)
     frame.height=Math.max(480,guest.clientHeight)
     const url=new URL('/embed',origin)
-    url.search=new URLSearchParams({disk:'Mac OS 8.0',library:'false',disk_url:disk})
+    url.search=new URLSearchParams({disk:'Mac OS 8.0',library:'false',disk_url:macDisks[mode]})
+    if(extras) url.searchParams.set('infinite_hd','true')
     frame.src=url
     guest.append(frame)
     fitGuest()
-    startupTimer=setTimeout(()=>stopGuest('Infinite Mac didn’t respond. Use Back to guide to keep reading.'),45000)
+    startupTimer=setTimeout(()=>stopGuest('Infinite Mac didn’t respond. Use Back to desktop to try again.'),extras?75000:45000)
   }
   window.addEventListener('message',e=>{
     if(!frame || e.source!==frame.contentWindow || e.origin!==origin) return
@@ -127,10 +134,13 @@ export function setupReader({movable,resetPosition,still,chime,animate,pet,wallp
         message.textContent=''
         break
       case 'emulator_exited': stopGuest(); break
-      case 'emulator_error': stopGuest('Mac OS 8 couldn’t start. Use Back to guide to keep reading.'); break
+      case 'emulator_error': stopGuest('Mac OS 8 couldn’t start. Use Back to desktop to try again.'); break
     }
   })
-  boot.onclick=bootGuest
+  boot.onclick=()=>{
+    if($('.emulation').hidden) bootGuest('guide',boot)
+    else stopGuest()
+  }
 
   // Expand the computer already sitting beside the download button.
   function fly(reverse) {
@@ -189,6 +199,7 @@ export function setupReader({movable,resetPosition,still,chime,animate,pet,wallp
     if(page) show(page)
     if(action==='exit') exit()
     if(action==='hide') hide()
+    if(action==='extras') bootGuest('extras',extrasFloppy)
     if(action==='zoom' || action==='center') {
       sheet.hidden=false
       zoom(action==='zoom' && !sheet.classList.contains('zoomed'))

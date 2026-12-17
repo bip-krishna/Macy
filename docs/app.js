@@ -1,6 +1,6 @@
 import {landscape} from './windows.js'
 import {valley} from './scenes.js?v=2'
-import {setupReader} from './reader.js'
+import {setupReader} from './reader.js?v=2'
 
 const $ = query => document.querySelector(query)
 const all = query => Array.from(document.querySelectorAll(query))
