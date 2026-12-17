@@ -17,6 +17,7 @@ FILES = {
     "home.htm": (b"TEXT", b"MOSS"),
     "guest.htm": (b"TEXT", b"MOSS"),
     "meadow.htm": (b"TEXT", b"MOSS"),
+    "postcard.htm": (b"TEXT", b"MOSS"),
     "macy.gif": (b"GIFf", b"MOSS"),
 }
 NOTE = """Macy Extras
@@ -34,6 +35,28 @@ Macy
 """
 
 
+LETTER = """August 10, 1997
+
+Dear future Macy,
+
+Today I heard my first modem. It sounded like a cat singing
+through a very small door.
+
+I have 319 kilobytes and a spot by the windmill. I think that
+is enough. If the people in your time have bigger disks,
+remind them to leave room for something they love.
+
+Your friend in 1997,
+Macy
+
+P.S. Click the tiny postage stamp at the bottom of home.htm.
+"""
+
+
+def text_document(text):
+    return b"TEXT", b"ttxt", text.replace("\n", "\r").encode("ascii")
+
+
 def build():
     volume = machfs.Volume()
     volume.name = "Macy Extras"
@@ -47,12 +70,21 @@ def build():
             content = content.replace(b"\n", b"\r")
         entries[name] = (*codes, content)
 
-    entries["A note from Macy"] = (b"TEXT", b"ttxt", NOTE.replace("\n", "\r").encode("ascii"))
+    entries["A note from Macy"] = text_document(NOTE)
+    entries["Outbox", "A letter from 1997"] = text_document(LETTER)
     for name, (kind, creator, content) in entries.items():
         file = machfs.File()
         file.type, file.creator, file.data = kind, creator, content
         file.crdate = file.mddate = TIMESTAMP
-        volume[name] = file
+        if isinstance(name, tuple):
+            folder, filename = name
+            if folder not in volume:
+                directory = machfs.Folder()
+                directory.crdate = directory.mddate = TIMESTAMP
+                volume[folder] = directory
+            volume[folder][filename] = file
+        else:
+            volume[name] = file
 
     data = bytearray(volume.write(size=400 * 1024, bootable=False, desktopdb=False))
     # Finder opens the root folder (CNID 2) when the guest mounts the disk.
@@ -64,9 +96,10 @@ def build():
     verified = machfs.Volume()
     verified.read(bytes(data))
     assert unpack_from(">28p", data, 1060) == (b"Macy Extras",)
-    assert set(verified) == set(entries)
+    assert set(verified) == {name for name in entries if isinstance(name, str)} | {"Outbox"}
+    assert list(verified["Outbox"]) == ["A letter from 1997"]
     for name, entry in entries.items():
-        file = verified[name]
+        file = verified[name[0]][name[1]] if isinstance(name, tuple) else verified[name]
         assert (file.type, file.creator, bytes(file.data)) == entry
     assert unpack_from(">I", data, 1124) == (2,)
     assert data[1024:1536] == data[-1024:-512]
