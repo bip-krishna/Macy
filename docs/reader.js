@@ -1,11 +1,11 @@
-import {valley} from './scenes.js?v=2'
+import {valley} from './scenes.js?v=3'
 
 const origin='https://infinitemac.org'
 // Infinite Mac mounts remote disks by byte range. Pin the two original Macy
 // disk images so a deploy cannot replace bytes midway through a guest session.
 const macDisks={
   guide:'https://raw.githubusercontent.com/bip-krishna/Macy/6be59d1f656c8afca1f67a4554355442ac1dc3c5/docs/assets/Macy-Guide.dsk',
-  extras:'https://raw.githubusercontent.com/bip-krishna/Macy/77f3e328da4c1514601a19aae5c637acb03c51b9/docs/assets/Macy-Extras.dsk'
+  extras:'https://raw.githubusercontent.com/bip-krishna/Macy/01286fd038e36813467bcac58eac3cb8d0492e63/docs/assets/Macy-Extras.dsk'
 }
 
 export function setupReader({movable,resetPosition,still,chime,animate,pet,wallpaper}) {
@@ -15,7 +15,14 @@ export function setupReader({movable,resetPosition,still,chime,animate,pet,wallp
   const machine=$('.machine'), desk=$('.finder'), sheet=$('.document')
   const paper=$('.doc-paper'), bar=$('.doc-bar'), turn=$('#turn-page')
   const menus=Array.from(reader.querySelectorAll('.finder-bar details'))
-  const pages={install:'Read Me.txt',launch:'First launch',disk:'Macy HD',about:'About Macy'}
+  const pages={
+    install:'Read Me.txt',launch:'First launch',disk:'Macy HD',about:'About Macy',
+    lost:'Lost & Found',sock:'one-sock.txt',meow:'unsent-meow.txt',
+    receipt:'treat-receipt.txt',profiler:'Macy System Profiler'
+  }
+  const foundFiles=new Set(['sock','meow','receipt'])
+  const claimPet=$('.receipt-claim .sprite')
+  let claimMotion
   const guest=$('.guest'), boot=$('#boot'), message=$('.boot-message')
   const guideCaption=$('[data-guest=guide]'), extrasCaption=$('[data-guest=extras]')
   const extrasFloppy=$('.finder-icons [data-action=extras]')
@@ -54,12 +61,25 @@ export function setupReader({movable,resetPosition,still,chime,animate,pet,wallp
   function show(page) {
     for(const article of paper.children) article.hidden=article.dataset.doc!==page
     $('#document-name').textContent=pages[page]
-    turn.dataset.page=page==='install'?'launch':'install'
-    turn.textContent=page==='install'?'First launch →':'← Installation'
+    turn.dataset.page=foundFiles.has(page)?'lost':page==='install'?'launch':'install'
+    turn.textContent=foundFiles.has(page)?'← Lost & Found':page==='install'?'First launch →':'← Installation'
     if(sheet.hidden) zoom(false)
     sheet.hidden=false
     paper.scrollTop=0
     paper.focus({preventScroll:true})
+    claimMotion?.cancel()
+    if(page==='receipt') {
+      claimPet.className='sprite '+pet()
+      if(!still()) {
+        claimMotion=claimPet.animate([
+          {transform:'translate(-72px,10px)',opacity:0},
+          {transform:'translate(-42px,-4px)',opacity:1},
+          {transform:'translate(-20px,4px)',opacity:1},
+          {transform:'translate(0,0)',opacity:1}
+        ],{duration:460,easing:'ease-out'})
+      }
+      chime(620)
+    }
   }
   function hide() {
     sheet.hidden=true
@@ -196,7 +216,8 @@ export function setupReader({movable,resetPosition,still,chime,animate,pet,wallp
     if(!target) return
     closeMenus()
     const {page,action}=target.dataset
-    if(page) show(page)
+    if(target.matches('.about-macy') && e.altKey) show('profiler')
+    else if(page) show(page)
     if(action==='exit') exit()
     if(action==='hide') hide()
     if(action==='extras') bootGuest('extras',extrasFloppy)

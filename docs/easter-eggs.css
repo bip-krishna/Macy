@@ -1,0 +1,96 @@
+.meadow-mark {
+  position:absolute;z-index:3;translate:-50% -50%;
+  width:44px;height:44px;border-radius:6px;
+}
+.meadow-mark:hover,.meadow-mark:focus-visible {outline:2px dashed currentColor;outline-offset:0}
+.bright-star:hover,.bright-star:focus-visible {background:#fff4bb20;box-shadow:0 0 20px #f8d99760}
+.night-visitor {
+  position:absolute;z-index:2;translate:-50% -81%;width:clamp(36px,5vw,66px);pointer-events:none;
+  filter:drop-shadow(0 2px 0 #17294790);
+}
+.night-visitor i {
+  position:absolute;right:1px;bottom:24%;width:9px;height:9px;
+  background:#fff2b2;border:2px solid #714e45;box-shadow:0 0 0 2px #ffda8070,0 0 9px 3px #ffe096a0;
+}
+.night-visitor i::before {
+  content:"";position:absolute;inset:-5px 0 auto;height:3px;border:1px solid #eed0a3;border-bottom:0;
+}
+
+.finder-icons {inset:5% 2% 3%;align-content:start;justify-items:end;pointer-events:none}
+.finder-icons button {pointer-events:auto}
+.finder-icons .trash-shortcut {position:absolute;bottom:0;left:1%}
+.trash-icon {
+  width:26px;height:31px;display:block;position:relative;margin:5px 3px;
+  background:linear-gradient(90deg,#3e4b5a 9%,#e1e6e7 10% 23%,#8493a0 24% 35%,#f4f8f3 36% 49%,#8796a5 50% 64%,#ced8de 65% 77%,#687480 78% 90%,#364252 91%);
+  border-bottom:3px solid #39414c;clip-path:polygon(0 0,100% 0,94% 88%,81% 100%,19% 100%,6% 88%);
+}
+.trash-icon::before,.trash-icon::after {position:absolute;content:"";background:#e3e8e6}
+.trash-icon::before {width:100%;height:5px;top:2px;left:0;border:1px solid #575e67}
+.trash-icon::after {width:8px;height:3px;top:0;left:9px;background:#4b5663}
+.lost-files {margin:14px 0 0;padding:0;list-style:none;border-top:1px solid #c7c6ce}
+.lost-files li+li {margin:0}
+.lost-files button {
+  width:100%;display:flex;align-items:center;gap:13px;
+  padding:8px 10px;border-bottom:1px solid #c7c6ce;text-align:left;font-weight:670;
+}
+.lost-files button:is(:hover,:focus-visible) {background:#e0e8fc;color:#173478}
+.lost-files .page-icon {width:18px;height:23px;flex:none;background-size:7px 7px,11px 9px,auto}
+.lost-files .page-icon::after {width:5px;height:5px}
+.finder-facts {margin:0;border-top:1px solid #c7c6ce}
+.finder-facts div {display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 0;border-bottom:1px solid #c7c6ce}
+.finder-facts dt {font-weight:720}
+.finder-facts dd {margin:0}
+.profiler-note {margin-top:15px;color:#53596b;font-size:13px}
+.receipt-claim {margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:48px}
+.receipt-claim .sprite {width:52px;flex:none;background-position:0 100%}
+
+:root:has(#postcards[open]) {overflow:hidden}
+#postcards {
+  color-scheme:light;max-width:none;width:min(675px,calc(100% - 30px));max-height:calc(100% - 30px);
+  padding:0;color:#232c39;background:#eeebe4;border:2px solid #172634;border-radius:7px;
+  box-shadow:5px 5px #18293b97,0 18px 48px #17263b75;
+}
+#postcards::backdrop {background:#182a4562}
+#postcards .titlebar {background:#eeeae1;color:#172634;border-color:#172634;border-radius:4px 4px 0 0}
+.postcards-close {
+  width:17px;height:17px;margin-right:3px;flex:none;border:1px solid #445262;border-radius:2px;
+  background:linear-gradient(135deg,#fdf6e6,#b5b7b7);box-shadow:inset 1px 1px #fff,-1px -1px #919899;
+}
+.postcards-close::after {content:"×";display:block;font:800 13px/15px Arial,sans-serif}
+.postcards-body {padding:clamp(11px,3vw,23px)}
+.postcard-preview {
+  display:grid;place-items:center;aspect-ratio:8/5;overflow:hidden;
+  background:#f9efda;border:1px solid #b3a48e;box-shadow:0 2px 0 #d0c3ad;
+}
+.postcard-preview canvas {display:block;width:100%;height:auto;image-rendering:auto}
+.postcard-status {padding:9px 14px;text-align:center}
+.postcard-actions {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px;flex-wrap:wrap}
+.postcard-pets {display:flex;align-items:center;gap:4px;max-width:100%}
+.postcard-pets button {
+  display:grid;justify-items:center;align-content:center;min-width:54px;gap:2px;
+  line-height:1.2;font-size:12px;font-weight:690;padding:3px 5px 6px;border:1px solid transparent;border-radius:4px;
+}
+.postcard-pets .sprite {width:34px}
+.postcard-pets button[aria-pressed=true] {background:#dce9e0;border-color:#668375;color:#253b32}
+.postcard-pets button:hover {background:#e5ede8}
+.postcard-download {font-size:14px;font-weight:680;white-space:nowrap}
+
+@media (max-width:620px) {
+  .finder-icons {inset:auto 2% 2%;justify-content:space-between;align-content:end}
+  .finder-icons .trash-shortcut {position:static}
+  .finder-icons button {gap:4px}
+  .finder-icons button span {font-size:clamp(9px,2.8vw,11px);padding-inline:3px}
+  .finder-pet {display:none}
+  .trash-icon {width:24px;height:26px;margin:4px 2px}
+  .trash-icon::after {left:8px}
+}
+@media (max-height:520px) {
+  .finder-icons {top:15%;bottom:3%}
+  .finder-icons .trash-shortcut {position:static}
+}
+@media (max-width:440px) {
+  .postcard-actions {justify-content:center}
+  .postcard-pets {width:100%;justify-content:center}
+  .postcard-pets button {min-width:48px}
+  .postcard-download {margin-top:3px}
+}

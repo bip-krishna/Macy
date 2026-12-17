@@ -54,9 +54,10 @@
     "sameAs": "https://github.com/bip-krishna/Macy"
   }
   </script>
-  <link rel="stylesheet" href="reader.css?v=2">
+  <link rel="stylesheet" href="reader.css?v=3">
+  <link rel="stylesheet" href="easter-eggs.css">
   <noscript><style>.tools,.wallpapers,.try,.keys,.window,.hint,.demo,.shortcut.saver,nav a[href="#demo"]{display:none}.desktop .computer{pointer-events:none}</style></noscript>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </head>
 <body id="top">
   <a class="skip" href="#download">Skip to download</a>
@@ -92,6 +93,10 @@
   <main>
     <section class="desktop" aria-label="Meet Macy">
       <canvas id="valley" aria-hidden="true"></canvas>
+      <button class="meadow-mark post-office" type="button" aria-label="Meadow post office" title="Meadow post office" aria-haspopup="dialog" aria-controls="postcards" hidden></button>
+      <button class="meadow-mark bright-star" type="button" aria-label="Bright star" title="Bright star" aria-pressed="false" hidden></button>
+      <span class="night-visitor" aria-hidden="true" hidden><span class="sprite penguin"></span><i></i></span>
+      <span class="sr" id="meadow-message" role="status"></span>
       <div class="stage">
         <div class="intro">
           <h1>Macy
@@ -307,6 +312,7 @@
                 <div class="finder-menu">
                   <button data-page="install">Open Read Me</button>
                   <button data-page="disk">Open Macy disk</button>
+                  <button data-page="lost">Open Lost &amp; Found</button>
                   <button data-action="extras">Open Macy Extras</button>
                   <a href="#download" data-download>Download DMG…</a>
                   <button data-action="hide">Close window</button>
@@ -340,6 +346,9 @@
                 <button data-page="launch"><svg aria-hidden="true"><use href="assets/field.svg#booklet"/></svg><span>First launch</span></button>
                 <button data-action="extras" title="Boot Mac OS 8 with the extras disk">
                   <svg aria-hidden="true"><use href="assets/field.svg#disk"/></svg><span>Macy Extras</span>
+                </button>
+                <button class="trash-shortcut" data-page="lost" title="Open Lost &amp; Found">
+                  <i class="trash-icon" aria-hidden="true"></i><span>Trash</span>
                 </button>
               </div>
               <button class="finder-pet" data-page="about" title="About Macy" aria-label="Meet your pet"><span class="sprite kitten"></span></button>
@@ -382,6 +391,48 @@
                     <h3>About this computer</h3>
                     <p>This interactive desktop is part of the website. The Mac OS 8 button starts an emulator from <a href="https://infinitemac.org/" target="_blank" rel="noopener">Infinite Mac</a> with a text copy of this guide.</p>
                     <p>Macy itself runs on a modern Apple silicon Mac.</p>
+                    <p><button class="doc-link" data-page="profiler">System Profiler…</button></p>
+                  </article>
+                  <article data-doc="lost" hidden>
+                    <h2>Lost &amp; Found</h2>
+                    <p>Three things Macy pulled out of the Trash.</p>
+                    <ul class="lost-files">
+                      <li><button data-page="sock"><i class="page-icon" aria-hidden="true"></i>one-sock.txt</button></li>
+                      <li><button data-page="meow"><i class="page-icon" aria-hidden="true"></i>unsent-meow.txt</button></li>
+                      <li><button data-page="receipt"><i class="page-icon" aria-hidden="true"></i>treat-receipt.txt</button></li>
+                    </ul>
+                  </article>
+                  <article data-doc="sock" hidden>
+                    <h2>One sock</h2>
+                    <p>Left foot. Yellow stripes. Found under the windmill.</p>
+                    <p>If nobody claims it by Friday, Macy gets a sleeping bag.</p>
+                  </article>
+                  <article data-doc="meow" hidden>
+                    <h2>Unsent meow</h2>
+                    <p>To the person at the keyboard</p>
+                    <p>I practised my loudest meow. You were working, so I saved it here for later.</p>
+                    <p>Meow.</p>
+                  </article>
+                  <article data-doc="receipt" hidden>
+                    <h2>Treat receipt</h2>
+                    <dl class="finder-facts">
+                      <div><dt>Item</dt><dd>Three fish biscuits</dd></div>
+                      <div><dt>Paid with</dt><dd>One head bump</dd></div>
+                      <div><dt>Balance due</dt><dd>One more head bump</dd></div>
+                    </dl>
+                    <div class="receipt-claim">
+                      <p>Macy’s here to claim it.</p><span class="sprite kitten" aria-hidden="true"></span>
+                    </div>
+                  </article>
+                  <article data-doc="profiler" hidden>
+                    <h2>Macy System Profiler</h2>
+                    <dl class="finder-facts">
+                      <div><dt>Machine</dt><dd>Macy Macintosh</dd></div>
+                      <div><dt>RAM</dt><dd>16 MB</dd></div>
+                      <div><dt>Treats</dt><dd>3</dd></div>
+                      <div><dt>Reason for low disk space</dt><dd>Sat on it</dd></div>
+                    </dl>
+                    <p class="profiler-note">Report for Macy’s imaginary Mac.</p>
                   </article>
                 </div>
                 <div class="doc-footer">
@@ -427,6 +478,28 @@
           <span>Sample disk · 18 GB free</span>
           <strong id="custom-status" role="status"></strong>
         </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="postcards" aria-labelledby="postcards-title" data-nosnippet>
+    <div class="titlebar">
+      <button type="button" class="postcards-close" aria-label="Close postcards" title="Close postcards"></button>
+      <span class="ridges" aria-hidden="true"></span>
+      <span id="postcards-title">Meadow Post Office</span>
+    </div>
+    <div class="postcards-body">
+      <div class="postcard-preview">
+        <canvas width="960" height="600" role="img" aria-label="Postcard preview" hidden></canvas>
+        <p class="postcard-status" role="status">Getting your postcard ready…</p>
+      </div>
+      <div class="postcard-actions">
+        <div class="postcard-pets" role="group" aria-label="Pick a postcard pet">
+          <button type="button" data-post-pet="kitten" class="kitten" aria-pressed="true"><span class="sprite" aria-hidden="true"></span>Kitten</button>
+          <button type="button" data-post-pet="corgi" class="corgi" aria-pressed="false"><span class="sprite" aria-hidden="true"></span>Corgi</button>
+          <button type="button" data-post-pet="rabbit" class="rabbit" aria-pressed="false"><span class="sprite" aria-hidden="true"></span>Rabbit</button>
+          <button type="button" data-post-pet="penguin" class="penguin" aria-pressed="false"><span class="sprite" aria-hidden="true"></span>Penguin</button>
+        </div>
+        <a class="classic-key postcard-download" download hidden>Download PNG</a>
       </div>
     </div>
   </dialog>

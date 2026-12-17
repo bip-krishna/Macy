@@ -55,6 +55,15 @@ const palettes = {
     flowers:['#fff2bb','#fa8378','#ffd844','#fff4ed','#db9aff'],
     roof:'#ad465b', wall:'#ffe6b9', window:'#ff9e54'
   },
+  midnight: {
+    sky:['#090b2b','#151a46','#2d3469','#5261aa','#b09cce'],
+    cloud:['#1e2050','#272f65','#384c80','#4d6293','#697ab0'],
+    ridge:['#8486b7','#6d72a2','#565d8e','#3d506f','#354d60','#34565e'],
+    lake:['#ccc4f0','#779dcc','#4c6fa4'], glint:'#e9e2ff',
+    grass:['#0c1d28','#163039','#224449','#285754','#438277','#67aa93','#89c7aa','#c2e5b7'],
+    flowers:['#d5bcff','#dc92bb','#ffe09a','#b8d6fb','#aecadd'],
+    roof:'#413055', wall:'#b8a8c5', window:'#ffe8a5'
+  },
   night: {
     sky:['#0d173c','#162b60','#224683','#465b99','#af8ebb'],
     cloud:['#2a4985','#395893','#466197','#5c78ae','#758ac1'],
@@ -277,10 +286,10 @@ function terrain(w,h,p,desktop) {
     }
     if(!rand(8)) flower(x,y-rand(8),rand(2)+1,p.flowers[rand(5)])
   }
-  return {canvas:land.canvas,mx,my}
+  return {canvas:land.canvas,mx,my,cottage:{x:mx+16,y:my+11}}
 }
 
-export function valley(canvas, mode, desktop=false) {
+export function valley(canvas, mode, desktop=false, onLandmarks) {
   const w=canvas.width, h=canvas.height, ctx=canvas.getContext('2d')
   const p={...palettes[mode]}
   if(desktop && mode==='day') {
@@ -288,8 +297,11 @@ export function valley(canvas, mode, desktop=false) {
     p.cloud=['#c0e1f8','#c7e9ff','#dbf3ff','#f3fdff','#ffffff']
   }
   if(desktop && mode==='sunset') p.sky=['#ceaef4','#ffbfd6','#ffcfaf','#ffe2b2','#fffabe']
-  const sky=skyLayer(w,h,mode,p,desktop), back=clouds(w,h,p,false,desktop), front=clouds(w,h,p,true,desktop)
-  const {canvas:field,mx,my}=terrain(w,h,p,desktop)
+  const night=mode==='night'||mode==='midnight'
+  const star={x:round(w*.56),y:round(h*.075)}
+  const sky=skyLayer(w,h,night?'night':mode,p,desktop), back=clouds(w,h,p,false,desktop), front=clouds(w,h,p,true,desktop)
+  const {canvas:field,mx,my,cottage}=terrain(w,h,p,desktop)
+  onLandmarks?.({cottage,star})
   function dot(x,y,c,width=1,height=1) {
     ctx.fillStyle=c
     ctx.fillRect(round(x),round(y),width,height)
@@ -299,6 +311,12 @@ export function valley(canvas, mode, desktop=false) {
     ctx.drawImage(back,-14+round(10*sin(time*.094)),0)
     ctx.drawImage(front,-14+round(6*sin(time*.125)),0)
     ctx.drawImage(field,0,0)
+    if(desktop && night) {
+      dot(star.x-5,star.y,'#fff2be',11,1)
+      dot(star.x,star.y-5,'#fff2be',1,11)
+      dot(star.x-1,star.y-1,'#fffdf4',3,3)
+      if(mode==='midnight') dot(star.x-2,star.y-2,'#fff7dc66',5,5)
+    }
     for(let j=0;j<4;j++) {
       const a=PI*(.24+j/2)+time*.43, dx=cos(a), dy=sin(a)
       for(let i=0;i<14;i+=.5) {
@@ -320,7 +338,7 @@ export function valley(canvas, mode, desktop=false) {
     for(let i=0;i<10;i++) {
       const x=w*((i*37+5)%100)/100+sin(time*.62+i*7)*10
       const y=h*((desktop ? .89:.82)+.04*sin(time*.44+i))+sin(time*3+i)*1.5
-      if (mode==='night') {
+      if (night) {
         const r=1+round(1+cos(time*2+i))
         dot(x-r,y-r,'#dfff8033',2*r+1,2*r+1)
         dot(x,y,'#fffcb5')

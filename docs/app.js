@@ -1,6 +1,7 @@
 import {landscape} from './windows.js'
-import {valley} from './scenes.js?v=2'
-import {setupReader} from './reader.js?v=2'
+import {valley} from './scenes.js?v=3'
+import {setupReader} from './reader.js?v=3'
+import {setupPostcards} from './postcards.js'
 
 const $ = query => document.querySelector(query)
 const all = query => Array.from(document.querySelectorAll(query))
@@ -24,11 +25,15 @@ const buddy = $('#buddy')
 const choices = all('[data-choice]')
 const actor = $('#actor')
 const canvas = $('#valley')
+const cottage = $('.post-office')
+const star = $('.bright-star')
+const nightVisitor = $('.night-visitor')
 const menu = $('.wallpapers')
 const modes = all('[data-mode]')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const html = document.documentElement
-let mode='day', selected='kitten', paused=false
+let mode='day', selected='kitten', paused=false, midnight=false
+const activeWallpaper=()=>midnight?'midnight':mode
 const still = () => paused || reduce.matches
 
 const clock = new Intl.DateTimeFormat(undefined, {hour:'numeric',minute:'2-digit'})
@@ -92,14 +97,23 @@ function resizeDesktop() {
   const pitch=Math.max(2,canvas.clientHeight/350,canvas.clientWidth/820)
   canvas.width=Math.round(canvas.clientWidth/pitch)
   canvas.height=Math.round(canvas.clientHeight/pitch)
-  paint=valley(canvas,mode,true)
+  paint=valley(canvas,activeWallpaper(),true,({star:light,cottage:house})=>{
+    for(const [el,{x,y}] of [[star,light],[cottage,house],[nightVisitor,{x:house.x+30,y:house.y+10}]]) {
+      el.style.left=x/canvas.width*100+'%'
+      el.style.top=y/canvas.height*100+'%'
+    }
+  })
+  cottage.hidden=false
+  star.hidden=mode!=='night'
+  nightVisitor.hidden=!midnight
+  star.setAttribute('aria-pressed',String(midnight))
   paint(elapsed/1000)
 }
 function resizePreview() {
   const backdrop=$('#backdrop')
   backdrop.width=Math.max(150,Math.round(workspace.clientWidth/2))
   backdrop.height=Math.max(200,Math.round(workspace.clientHeight/2))
-  valley(backdrop,mode)(6)
+  valley(backdrop,activeWallpaper())(6)
 }
 function draw() {
   if(reader.open) {
@@ -108,6 +122,7 @@ function draw() {
   }
   if(desktopOn) {
     paint(elapsed/1000)
+    if(midnight) pose(nightVisitor.querySelector('.sprite'),happy,elapsed)
     const mood=drag ? searching : pet.classList.contains('greet') ? cheering : mode==='night' ? sleepy : happy
     pose(buddy,mood,elapsed)
     scenes.forEach(({el,sprite,draw},index)=>{
@@ -160,8 +175,18 @@ reduce.addEventListener('change',setMotion)
 $('#motion').onclick=()=>{paused=!paused;setMotion()}
 setMotion()
 
+star.onclick=()=>{
+  midnight=!midnight
+  $('#meadow-message').textContent=midnight?'Midnight wallpaper. Penguin has lit the lantern.':'Moonlight wallpaper.'
+  resizeDesktop()
+  resizePreview()
+  draw()
+  chime(midnight?520:330)
+}
+
 function setMode(next) {
   mode=next
+  if(mode!=='night') midnight=false
   const night=mode==='night'
   html.classList.toggle('night',night)
   html.dataset.time=mode
@@ -189,14 +214,14 @@ $('#save').onclick=()=>{
   const small=document.createElement('canvas'), png=document.createElement('canvas')
   small.width=640
   small.height=360
-  valley(small,mode)(elapsed/1000)
+  valley(small,activeWallpaper())(elapsed/1000)
   png.width=2560
   png.height=1440
   const ctx=png.getContext('2d')
   ctx.imageSmoothingEnabled=false
   ctx.drawImage(small,0,0,png.width,png.height)
   const file=document.createElement('a')
-  file.download='Macy-'+mode+'.png'
+  file.download='Macy-'+activeWallpaper()+'.png'
   file.href=png.toDataURL('image/png')
   file.click()
   $('#saved').textContent='2560 × 1440 · PNG'
@@ -466,7 +491,7 @@ folder.onclick=()=>{
   resetPosition(popup)
   inlinePrefs.style.minHeight=inlinePrefs.offsetHeight+'px'
   $('.custom-body').append(settings)
-  paintMini=valley(mini.querySelector('canvas'),mode)
+  paintMini=valley(mini.querySelector('canvas'),activeWallpaper())
   customizer.showModal()
   $('.custom-body').scrollTop=0
   placePet(mini)
@@ -501,4 +526,5 @@ new ResizeObserver(()=>{
   if(!floating.hidden && floating.classList.contains('moved')) move(floating,0,0,mini)
 }).observe(customizer)
 
-setupReader({movable,resetPosition,still,chime,animate,pet:()=>selected,wallpaper:()=>mode})
+setupReader({movable,resetPosition,still,chime,animate,pet:()=>selected,wallpaper:activeWallpaper})
+setupPostcards({opener:cottage,currentPet:()=>selected,chime})
